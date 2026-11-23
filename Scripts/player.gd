@@ -19,6 +19,9 @@ var previous_state: States = States.IDLE
 var facing: int
 var vFacing: int
 
+var player
+var player_number
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	pass # Replace with function body.
