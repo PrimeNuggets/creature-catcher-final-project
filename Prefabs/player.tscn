@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://brdo1ijdrflfa" path="res://Scripts/player.gd" id="1_5wxv7"]
 [ext_resource type="Texture2D" uid="uid://rik0hmkl2s2h" path="res://Graphics/trainer_BUGCATCHER.png" id="2_y5hcb"]
+[ext_resource type="Script" uid="uid://dn7eik0noxxgo" path="res://Scripts/input_synchronizer.gd" id="3_y5hcb"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wsu2k"]
 atlas = ExtResource("2_y5hcb")
@@ -141,6 +142,26 @@ animations = [{
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_8gbba"]
 height = 36.0
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_2nftw"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:scale")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+properties/3/path = NodePath("CharacterBody2D/AnimatedSprite2D:speed_scale")
+properties/3/spawn = true
+properties/3/replication_mode = 1
+properties/4/path = NodePath("CharacterBody2D/AnimatedSprite2D:frame")
+properties/4/spawn = true
+properties/4/replication_mode = 1
+properties/5/path = NodePath("CharacterBody2D/AnimatedSprite2D:animation")
+properties/5/spawn = true
+properties/5/replication_mode = 2
+
 [node name="Player" type="Node2D" unique_id=450982908]
 script = ExtResource("1_5wxv7")
 
@@ -155,3 +176,9 @@ autoplay = "down"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=255527375]
 position = Vector2(0, 5)
 shape = SubResource("CapsuleShape2D_8gbba")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=569778386]
+replication_config = SubResource("SceneReplicationConfig_2nftw")
+script = ExtResource("3_y5hcb")
+
+[connection signal="animation_finished" from="CharacterBody2D/AnimatedSprite2D" to="MultiplayerSynchronizer" method="_on_animated_sprite_2d_animation_finished"]
