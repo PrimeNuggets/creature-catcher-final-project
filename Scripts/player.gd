@@ -3,7 +3,7 @@ extends Node2D
 @export var stats = {
 	"hp": 10,
 	"attack": 5,
-	"speed": 500
+	"speed": 250
 }
 
 enum States {
