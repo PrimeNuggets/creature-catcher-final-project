@@ -12,6 +12,9 @@ func _ready() -> void:
 
 
 func spawn_initial_slimes() -> void:
+	print("Slime spawn called. Host: ", multiplayer.is_server())
+	print("Textures: ", slime_textures.size(), " | Painted cells: ", grass_level.get_used_cells().size())
+	
 	if not multiplayer.is_server() or slime_textures.is_empty():
 		return
 	
