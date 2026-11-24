@@ -3,7 +3,7 @@ extends MultiplayerSpawner
 @export var slime_textures: Array[Texture2D] = []
 @export var slime_cap: int = 10
 
-@onready var grass_level: TileMap = $"../GrassLevel"
+@onready var grass_level: TileMapLayer = $"../GrassLevel"
 @onready var slimes: Node2D = $"../Slimes"
 
 # Called when the node enters the scene tree for the first time.
@@ -15,7 +15,7 @@ func spawn_initial_slimes() -> void:
 	if not multiplayer.is_server() or slime_textures.is_empty():
 		return
 	
-	var cells := grass_level.get_used_cells(0)
+	var cells := grass_level.get_used_cells()
 	cells.shuffle()
 	
 	for cell in cells:
