@@ -151,7 +151,6 @@ spawn_limit = 2
 spawn_path = NodePath("../Slimes")
 script = ExtResource("4_s2tkr")
 slime_textures = Array[Texture2D]([ExtResource("5_koc8j"), ExtResource("6_wpw8k")])
-slime_cap = null
 
 [node name="Slimes" type="Node2D" parent="." unique_id=259626288]
 

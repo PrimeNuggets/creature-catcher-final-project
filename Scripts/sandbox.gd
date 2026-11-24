@@ -20,6 +20,8 @@ func _ready() -> void:
 	# Spawn the local player unless this is a dedicated server export.
 	if not OS.has_feature("dedicated_server"):
 		add_player(1)
+		
+	$SlimeSpawner.spawn_initial_slimes()
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
