@@ -4,6 +4,9 @@
 [ext_resource type="Script" uid="uid://dku7jno83yan0" path="res://Scripts/sandbox.gd" id="1_s2tkr"]
 [ext_resource type="Texture2D" uid="uid://c6354ivo0oy5l" path="res://Graphics/mystic_woods_free_2.2/sprites/tilesets/decor_16x16.png" id="2_cojph"]
 [ext_resource type="Texture2D" uid="uid://cqxacaypgnfd5" path="res://Graphics/mystic_woods_free_2.2/sprites/tilesets/plains.png" id="3_p7lbm"]
+[ext_resource type="Script" uid="uid://ceor4ekrw0lrh" path="res://Scripts/slime_spawner.gd" id="4_s2tkr"]
+[ext_resource type="Texture2D" uid="uid://c1kfnt25ounv7" path="res://Graphics/Slime2.png" id="5_koc8j"]
+[ext_resource type="Texture2D" uid="uid://cuma5dvlhga6h" path="res://Graphics/Slime3.png" id="6_wpw8k"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3h184"]
 texture = ExtResource("1_3h184")
@@ -143,5 +146,12 @@ tile_set = SubResource("TileSet_bn5ri")
 _spawnable_scenes = PackedStringArray("uid://c7agp3pcfld84")
 spawn_path = NodePath("../Players")
 spawn_limit = 2
+
+[node name="SlimeSpawner" type="MultiplayerSpawner" parent="." unique_id=831777409]
+spawn_path = NodePath("../Slimes")
+script = ExtResource("4_s2tkr")
+slime_textures = Array[Texture2D]([ExtResource("5_koc8j"), ExtResource("6_wpw8k")])
+
+[node name="Slimes" type="Node2D" parent="." unique_id=259626288]
 
 [node name="Players" type="Node" parent="." unique_id=1161866910]
