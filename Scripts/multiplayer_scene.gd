@@ -155,4 +155,5 @@ func start_game() -> void:
 #connects to the start button to run the rpc event
 func _on_start_pressed() -> void:
 	rpc_event.rpc(player_id)
+	WindowControls.single_player = false
 	start_game.rpc()

@@ -19,8 +19,8 @@ var previous_state: States = States.IDLE
 var facing: int
 var vFacing: int
 
-var player
-var player_number
+@export var player: int
+@export var player_number: int
 
 var currentHP: int = 0
 
@@ -38,16 +38,16 @@ func _ready() -> void:
 	if multiplayer.is_server():
 		currentHP = int(stats["hp"])
 	
-	var sync := $MultiplayerSynchronizer
+	var sync := $InputSynchronizer
 	print ("Player ", name, " | Synchronizer authority: ", sync.get_multiplayer_authority())
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	var moving = {
-		"x": Input.is_action_pressed("Left") || Input.is_action_pressed("Right"),
-		"y": Input.is_action_pressed("Up") || Input.is_action_pressed("Down")
-	}
+	if (!multiplayer.is_server() && !WindowControls.single_player):
+		return
+	var direction: Vector2 = $InputSynchronizer.direction
+	var moving: bool = direction != Vector2.ZERO
 	var attacking = false
 	if str(name).to_int() == multiplayer.get_unique_id():
 		attacking = Input.is_action_just_pressed("Attack")
@@ -70,20 +70,25 @@ func _process(delta: float) -> void:
 			$CharacterBody2D/AnimatedSprite2D.speed_scale = 0
 			if (attacking):
 				change_state(States.ATTACK)
-			elif (moving.x || moving.y):
+			elif (moving):
 				change_state(States.WALK)
 		States.WALK:
-			move()
+			move(direction)
 			if (attacking):
 				change_state(States.ATTACK)
-			elif (!moving.x && !moving.y):
+			elif (!moving):
 				change_state(States.IDLE)
 		States.ATTACK:
 			attack()
 		States.CATCH:
 			catch()
 
+func _enter_tree() -> void:
+	$InputSynchronizer.set_multiplayer_authority(name.to_int())
+
 func _physics_process(delta: float) -> void:
+	if (!multiplayer.is_server() && !WindowControls.single_player):
+		return
 	$CharacterBody2D.move_and_slide()
 	
 	if slash_check_pending:
@@ -95,12 +100,7 @@ func _physics_process(delta: float) -> void:
 			if slime != null and slime.is_in_group("slimes"):
 				slime.call("take_damage", int(stats["attack"]), $CharacterBody2D)
 		
-func move():
-	var direction = Vector2(
-		Input.get_axis("Left", "Right"),
-		Input.get_axis("Up", "Down")
-	)
-	
+func move(direction: Vector2):
 	if direction.y != 0:
 		vFacing = int(sign(direction.y))
 		attack_direction = Vector2(0, vFacing)

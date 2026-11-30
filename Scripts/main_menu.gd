@@ -9,6 +9,7 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	if ($VBoxContainer/Start.button_pressed):
+		WindowControls.single_player = true
 		get_tree().change_scene_to_file("res://Scenes/sandbox.tscn")
 	if ($VBoxContainer/Start2.button_pressed):
 		get_tree().change_scene_to_file("res://Scenes/multiplayer.tscn")
