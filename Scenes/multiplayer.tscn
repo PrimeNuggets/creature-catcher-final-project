@@ -13,14 +13,9 @@ offset_right = 1151.0
 offset_bottom = 649.0
 alignment = 1
 
-[node name="Host" type="Button" parent="VBoxContainer" unique_id=144949257]
+[node name="StartStatus" type="Button" parent="VBoxContainer" unique_id=1556964820]
 layout_mode = 2
-text = "Show IP"
-
-[node name="IP" type="Label" parent="VBoxContainer" unique_id=1668921737]
-layout_mode = 2
-text = "IP"
-horizontal_alignment = 1
+text = "Hosting/Joining"
 
 [node name="Port" type="Label" parent="VBoxContainer" unique_id=122385642]
 layout_mode = 2
@@ -33,6 +28,12 @@ layout_mode = 2
 placeholder_text = "8000"
 backspace_deletes_composite_character_enabled = true
 
+[node name="ServerInput" type="LineEdit" parent="VBoxContainer" unique_id=1233527179]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+placeholder_text = "Enter Server"
+backspace_deletes_composite_character_enabled = true
+
 [node name="Space" type="Label" parent="VBoxContainer" unique_id=1281740123]
 layout_mode = 2
 text = "
@@ -40,20 +41,25 @@ text = "
 "
 horizontal_alignment = 1
 
-[node name="ServerInput" type="LineEdit" parent="VBoxContainer" unique_id=1233527179]
-custom_minimum_size = Vector2(0, 30)
+[node name="ConnectionStatus" type="Label" parent="VBoxContainer" unique_id=1893545382]
 layout_mode = 2
-backspace_deletes_composite_character_enabled = true
+horizontal_alignment = 1
 
-[node name="Start" type="Button" parent="VBoxContainer" unique_id=1992422040]
+[node name="Host_Join" type="Button" parent="VBoxContainer" unique_id=1992422040]
 layout_mode = 2
+text = "Host/Join"
+
+[node name="Start" type="Button" parent="VBoxContainer" unique_id=1266880966]
+layout_mode = 2
+disabled = true
 text = "Start"
 
 [node name="Back" type="Button" parent="VBoxContainer" unique_id=1544983571]
 layout_mode = 2
 text = "Back"
 
-[connection signal="pressed" from="VBoxContainer/Host" to="." method="_on_ip_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/StartStatus" to="." method="_on_status_button_pressed"]
 [connection signal="text_submitted" from="VBoxContainer/PortInput" to="." method="_on_port_text_submitted"]
 [connection signal="text_submitted" from="VBoxContainer/ServerInput" to="." method="_on_ip_text_submitted"]
-[connection signal="pressed" from="VBoxContainer/Start" to="." method="_on_server_pressed"]
+[connection signal="pressed" from="VBoxContainer/Host_Join" to="." method="_on_server_pressed"]
+[connection signal="pressed" from="VBoxContainer/Start" to="." method="_on_start_pressed"]
