@@ -22,9 +22,24 @@ var vFacing: int
 var player
 var player_number
 
+var currentHP: int = 0
+
+const slashDistance := 20.0
+const slashDuration := 0.15
+
+var attack_direction := Vector2.DOWN
+var slash_in_progress := false
+@onready var slash_fx: Sprite2D = $CharacterBody2D/AttackEffect
+@onready var slash_hitbox: ShapeCast2D = $CharacterBody2D/AttackEffect/SlashHitbox
+var slash_check_pending := false
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	pass # Replace with function body.
+	if multiplayer.is_server():
+		currentHP = int(stats["hp"])
+	
+	var sync := $MultiplayerSynchronizer
+	print ("Player ", name, " | Synchronizer authority: ", sync.get_multiplayer_authority())
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -34,7 +49,11 @@ func _process(delta: float) -> void:
 		"y": Input.is_action_pressed("Up") || Input.is_action_pressed("Down")
 	}
 	var attacking = false
+	if str(name).to_int() == multiplayer.get_unique_id():
+		attacking = Input.is_action_just_pressed("Attack")
+	
 	var catching = false
+	
 	if (vFacing == -1):
 		$CharacterBody2D/AnimatedSprite2D.play("up")
 	if (vFacing == 1):
@@ -51,13 +70,13 @@ func _process(delta: float) -> void:
 			$CharacterBody2D/AnimatedSprite2D.speed_scale = 0
 			if (attacking):
 				change_state(States.ATTACK)
-			if (moving.x || moving.y):
+			elif (moving.x || moving.y):
 				change_state(States.WALK)
 		States.WALK:
 			move()
 			if (attacking):
 				change_state(States.ATTACK)
-			if (!moving.x && !moving.y):
+			elif (!moving.x && !moving.y):
 				change_state(States.IDLE)
 		States.ATTACK:
 			attack()
@@ -66,27 +85,79 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	$CharacterBody2D.move_and_slide()
+	
+	if slash_check_pending:
+		slash_check_pending = false
+		slash_hitbox.force_shapecast_update()
+		
+		for i in range(slash_hitbox.get_collision_count()):
+			var slime := slash_hitbox.get_collider(i) as Area2D
+			if slime != null and slime.is_in_group("slimes"):
+				slime.call("take_damage", int(stats["attack"]), $CharacterBody2D)
 		
 func move():
 	var direction = Vector2(
 		Input.get_axis("Left", "Right"),
 		Input.get_axis("Up", "Down")
 	)
-	if direction.x != 0:
-		facing = int(sign(direction.x))
-	else:
-		facing = 0
+	
 	if direction.y != 0:
 		vFacing = int(sign(direction.y))
+		attack_direction = Vector2(0, vFacing)
 	else:
 		vFacing = 0
+		
+	if direction.x != 0:
+		facing = int(sign(direction.x))
+		attack_direction = Vector2(facing, 0)
+	else:
+		facing = 0
+		
 	$CharacterBody2D/AnimatedSprite2D.speed_scale = 1
 
 	$CharacterBody2D.velocity = direction.normalized() * stats.speed
 	
-func attack():
-	pass
+func attack() -> void:
+	if slash_in_progress:
+		return
 	
+	slash_in_progress = true
+	$CharacterBody2D.velocity = Vector2.ZERO
+	
+	show_slash(attack_direction)
+	receive_slash.rpc(attack_direction)
+	
+	await get_tree().create_timer(slashDuration).timeout
+	slash_in_progress = false
+	
+	if current_state == States.ATTACK:
+		change_state(States.IDLE)
+
+@rpc("any_peer", "call_remote", "reliable")
+func receive_slash(direction: Vector2) -> void:
+	if multiplayer.get_remote_sender_id() != str(name).to_int():
+		return
+		
+	show_slash(direction)
+	
+func show_slash(direction: Vector2) -> void:
+	slash_fx.position = direction * slashDistance
+	slash_fx.rotation = direction.angle()
+	slash_fx.show()
+	
+	if multiplayer.is_server():
+		slash_check_pending = true
+	
+	await get_tree().create_timer(slashDuration).timeout
+	slash_fx.hide()
+	
+func take_damage(amount: int) -> void:
+	if (not multiplayer.is_server() or currentHP <= 0):
+		return
+	
+	currentHP = maxi(currentHP - amount, 0)
+	print("Player ", name, " took ", amount, " damage. HP: ", currentHP)
+
 func catch():
 	pass
 	
