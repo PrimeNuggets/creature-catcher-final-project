@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://brdo1ijdrflfa" path="res://Scripts/player.gd" id="1_5wxv7"]
 [ext_resource type="Texture2D" uid="uid://rik0hmkl2s2h" path="res://Graphics/trainer_BUGCATCHER.png" id="2_y5hcb"]
+[ext_resource type="Texture2D" uid="uid://w7sxjmg1d480" path="res://Graphics/SlashFx-1.png" id="3_2nftw"]
 [ext_resource type="Script" uid="uid://dn7eik0noxxgo" path="res://Scripts/input_synchronizer.gd" id="3_y5hcb"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wsu2k"]
@@ -142,6 +143,9 @@ animations = [{
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_8gbba"]
 height = 36.0
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2nftw"]
+size = Vector2(30, 30)
+
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_2nftw"]
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
@@ -162,6 +166,11 @@ properties/5/path = NodePath("CharacterBody2D/AnimatedSprite2D:animation")
 properties/5/spawn = true
 properties/5/replication_mode = 1
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_knrd4"]
+properties/0/path = NodePath(".:currentHP")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+
 [node name="Player" type="Node2D" unique_id=450982908]
 script = ExtResource("1_5wxv7")
 
@@ -177,8 +186,25 @@ autoplay = "down"
 position = Vector2(0, 5)
 shape = SubResource("CapsuleShape2D_8gbba")
 
+[node name="AttackEffect" type="Sprite2D" parent="CharacterBody2D" unique_id=1982887982]
+visible = false
+z_index = 1
+texture = ExtResource("3_2nftw")
+
+[node name="SlashHitbox" type="ShapeCast2D" parent="CharacterBody2D/AttackEffect" unique_id=312657059]
+position = Vector2(72, 5)
+enabled = false
+shape = SubResource("RectangleShape2D_2nftw")
+target_position = Vector2(0, 0)
+collision_mask = 2
+collide_with_areas = true
+collide_with_bodies = false
+
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=569778386]
 replication_config = SubResource("SceneReplicationConfig_2nftw")
 script = ExtResource("3_y5hcb")
+
+[node name="HealthSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=884170600]
+replication_config = SubResource("SceneReplicationConfig_knrd4")
 
 [connection signal="animation_finished" from="CharacterBody2D/AnimatedSprite2D" to="MultiplayerSynchronizer" method="_on_animated_sprite_2d_animation_finished"]
