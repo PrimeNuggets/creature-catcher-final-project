@@ -3,11 +3,11 @@ extends MultiplayerSynchronizer
 # Synchronized property.
 @export var direction := Vector2()
 
-var attacking: bool = false
+@export var attacking: bool = false
 
 func _ready():
 	# Only process for the local player
-	set_process(get_multiplayer_authority() == multiplayer.get_unique_id())
+	pass#set_process(get_multiplayer_authority() == multiplayer.get_unique_id())
 
 @rpc("call_local")
 func attack():

@@ -1,5 +1,7 @@
 extends Node
 
+var single_player: bool
+
 func _process(delta: float) -> void:
 	if (Input.is_action_just_pressed("Quit")):
 		get_tree().quit()
