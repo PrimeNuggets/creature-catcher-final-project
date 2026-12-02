@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 BetterTerrain="*uid://buxlotvsig2oy"
 WindowControls="*uid://cqv1gc2fqseip"
+PartyManager="*uid://dfvqowydbwi16"
 
 [display]
 

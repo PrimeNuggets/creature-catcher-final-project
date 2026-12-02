@@ -6,6 +6,13 @@ extends Node2D
 	"speed": 2
 }
 
+var unique_id: int
+@export var shiny: bool = false
+@export var variant: String
+
+var owner_peer_id: int = 0
+var owner_type: String = "wild"
+
 enum States {
 	IDLE,
 	WALK,
@@ -38,8 +45,10 @@ var idle_time_left: float
 func _ready() -> void:
 	set_physics_process(multiplayer.is_server())
 	idle_time_left = randf_range(0.5, 1.5)
-	if multiplayer.is_server():
-		currentHP = int(stats["hp"])
+	if (sprite.texture.resource_path == "res://Graphics/Slime2.png"):
+		variant = "red"
+	elif (sprite.texture.resource_path == "res://Graphics/Slime3.png"):
+		variant = "blue"
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -133,3 +142,17 @@ func stop_chasing() -> void:
 func change_slime_state(new_state: States) -> void:
 	previous_state = current_state
 	current_state = new_state
+
+func get_capture_data():
+	return {
+		"unique_id": unique_id,
+		"species": "slime",
+		"base_stats": stats.duplicate(true),
+		"hp": currentHP, #current hp
+		"variant": variant,
+		"shiny": shiny,
+		"summoned": false,
+	}
+
+func is_tamed() -> bool:
+	return owner_type != "wild"

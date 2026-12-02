@@ -182,6 +182,9 @@ properties/7/replication_mode = 1
 properties/8/path = NodePath("CharacterBody2D/AnimatedSprite2D:animation")
 properties/8/spawn = true
 properties/8/replication_mode = 1
+properties/9/path = NodePath(".:party")
+properties/9/spawn = true
+properties/9/replication_mode = 1
 
 [node name="Player" type="Node2D" unique_id=450982908]
 script = ExtResource("1_5wxv7")
