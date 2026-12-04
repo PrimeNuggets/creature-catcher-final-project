@@ -249,10 +249,9 @@ z_index = 1
 texture = ExtResource("3_2nftw")
 
 [node name="SlashHitbox" type="ShapeCast2D" parent="CharacterBody2D/AttackEffect" unique_id=312657059]
-position = Vector2(72, 5)
 enabled = false
 shape = SubResource("RectangleShape2D_2nftw")
-target_position = Vector2(0, 0)
+target_position = Vector2(67, 3)
 collision_mask = 2
 collide_with_areas = true
 collide_with_bodies = false
