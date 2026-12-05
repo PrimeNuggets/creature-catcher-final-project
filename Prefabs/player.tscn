@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://rik0hmkl2s2h" path="res://Graphics/trainer_BUGCATCHER.png" id="2_y5hcb"]
 [ext_resource type="Texture2D" uid="uid://w7sxjmg1d480" path="res://Graphics/SlashFx-1.png" id="3_2nftw"]
 [ext_resource type="Script" uid="uid://dn7eik0noxxgo" path="res://Scripts/input_synchronizer.gd" id="3_y5hcb"]
+[ext_resource type="Texture2D" uid="uid://778cowrwyxdr" path="res://Graphics/ALBW_Net_Icon.webp" id="4_knrd4"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wsu2k"]
 atlas = ExtResource("2_y5hcb")
@@ -143,6 +144,43 @@ animations = [{
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_8gbba"]
 height = 36.0
 
+[sub_resource type="Animation" id="Animation_knrd4"]
+length = 0.001
+
+[sub_resource type="Animation" id="Animation_hck1p"]
+resource_name = "catch"
+length = 0.3
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.9983283, 3.1415927, 5.35467]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0009999999, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_juxdh"]
+_data = {
+&"RESET": SubResource("Animation_knrd4"),
+&"catch": SubResource("Animation_hck1p")
+}
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2nftw"]
 size = Vector2(30, 30)
 
@@ -182,6 +220,9 @@ properties/7/replication_mode = 1
 properties/8/path = NodePath("CharacterBody2D/AnimatedSprite2D:animation")
 properties/8/spawn = true
 properties/8/replication_mode = 1
+properties/9/path = NodePath(".:party")
+properties/9/spawn = true
+properties/9/replication_mode = 1
 
 [node name="Player" type="Node2D" unique_id=450982908]
 script = ExtResource("1_5wxv7")
@@ -198,19 +239,38 @@ autoplay = "down"
 position = Vector2(0, 5)
 shape = SubResource("CapsuleShape2D_8gbba")
 
+[node name="AnimationPlayer" type="AnimationPlayer" parent="CharacterBody2D" unique_id=759091707]
+root_node = NodePath("../Node2D/CatchCast")
+libraries/ = SubResource("AnimationLibrary_juxdh")
+
 [node name="AttackEffect" type="Sprite2D" parent="CharacterBody2D" unique_id=1982887982]
 visible = false
 z_index = 1
 texture = ExtResource("3_2nftw")
 
 [node name="SlashHitbox" type="ShapeCast2D" parent="CharacterBody2D/AttackEffect" unique_id=312657059]
-position = Vector2(72, 5)
 enabled = false
 shape = SubResource("RectangleShape2D_2nftw")
-target_position = Vector2(0, 0)
+target_position = Vector2(67, 3)
 collision_mask = 2
 collide_with_areas = true
 collide_with_bodies = false
+
+[node name="Node2D" type="Node2D" parent="CharacterBody2D" unique_id=1608974628]
+
+[node name="CatchCast" type="RayCast2D" parent="CharacterBody2D/Node2D" unique_id=766966547]
+visible = false
+rotation = 5.35467
+target_position = Vector2(3.7591794e-06, 43)
+collision_mask = 2
+collide_with_areas = true
+
+[node name="Net" type="Sprite2D" parent="CharacterBody2D/Node2D/CatchCast" unique_id=1587824062]
+position = Vector2(2.3385494e-06, 30.000002)
+rotation = -2.2933626
+scale = Vector2(0.075, 0.075)
+texture = ExtResource("4_knrd4")
+flip_h = true
 
 [node name="InputSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=569778386]
 replication_config = SubResource("SceneReplicationConfig_2nftw")
@@ -220,3 +280,4 @@ script = ExtResource("3_y5hcb")
 replication_config = SubResource("SceneReplicationConfig_knrd4")
 
 [connection signal="animation_finished" from="CharacterBody2D/AnimatedSprite2D" to="InputSynchronizer" method="_on_animated_sprite_2d_animation_finished"]
+[connection signal="animation_finished" from="CharacterBody2D/AnimationPlayer" to="." method="_on_animation_player_animation_finished"]

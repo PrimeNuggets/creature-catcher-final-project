@@ -42,9 +42,11 @@ func spawn_initial_slimes() -> void:
 		
 		spawn({
 			"position": spawn_pos,
-			"texture_index": texture_index
+			"texture_index": texture_index,
+			"shiny": randi_range(1,64) == 1,
 		})
 
+#Initial Spawning
 func _create_slime(data: Variant) -> Node:
 	var slime := Area2D.new()
 	slime.set_script(SLIME_SCRIPT)
@@ -52,7 +54,24 @@ func _create_slime(data: Variant) -> Node:
 	
 	var slimeSprite := Sprite2D.new()
 	slimeSprite.name = "Sprite2D"
+	#Determine shiny here
+	slime.shiny = bool(data.get("shiny", false))
+	if (slime.shiny): print("Shiny Slime Spawned")
 	slimeSprite.texture = slime_textures[data["texture_index"]]
+	match (data["texture_index"]):
+		0:
+			slime.variant = "red"
+			if (slime.shiny): slimeSprite.texture = load("res://Graphics/Slime2_shiny.png")
+			slime.stats.hp = 5
+			slime.stats.attack = 4
+			slime.stats.speed = 4
+			slime.catch_rate = 10
+		1:
+			slime.variant = "blue"
+			if (slime.shiny): slimeSprite.texture = load("res://Graphics/Slime3_shiny.png")
+	if (slime.shiny):
+		slime.stats.attack *= 2
+		slime.stats.speed += 5
 	slime.add_child(slimeSprite)
 	
 	slime.collision_layer = 0
@@ -63,6 +82,13 @@ func _create_slime(data: Variant) -> Node:
 	var circle := CircleShape2D.new()
 	var slime_size := slimeSprite.get_rect().size
 	circle.radius = minf(slime_size.x, slime_size.y) * 0.4
+	
+	if (data.has("base_stats")):
+		slime.stats = data.base_stats.duplicate(true)
+	slime.currentHP = int(data.get("hp", slime.stats.hp))
+	slime.unique_id = int(data.get("unique_id", 0))
+	slime.owner_type = str(data.get("owner_type", "wild"))
+	slime.owner_peer_id = int(data.get("owner_peer_id", 0))
 	
 	var hurtbox := CollisionShape2D.new()
 	hurtbox.shape = circle
@@ -89,6 +115,14 @@ func _create_slime(data: Variant) -> Node:
 		SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE
 	)
 	
+	var variant_path := NodePath(".:variant")
+	config.add_property(variant_path)
+	config.property_set_spawn(variant_path, true)
+	config.property_set_replication_mode(
+		variant_path,
+		SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE
+	)
+	
 	var hp_path := NodePath(".:currentHP")
 	config.add_property(hp_path)
 	config.property_set_spawn(hp_path, true)
@@ -97,7 +131,17 @@ func _create_slime(data: Variant) -> Node:
 		SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE
 	)
 	
+	var shiny_path := NodePath(".:shiny")
+	config.add_property(shiny_path)
+	config.property_set_spawn(shiny_path, true)
+	config.property_set_replication_mode(
+		shiny_path,
+		SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE
+	)
+	
 	sync.replication_config = config
 	slime.add_child(sync)
 	
 	return slime
+
+#func summon_slime()

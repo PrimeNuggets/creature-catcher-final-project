@@ -32,12 +32,14 @@ var slash_in_progress := false
 @onready var slash_fx: Sprite2D = $CharacterBody2D/AttackEffect
 @onready var slash_hitbox: ShapeCast2D = $CharacterBody2D/AttackEffect/SlashHitbox
 var slash_check_pending := false
+@onready var sprite: AnimatedSprite2D = $CharacterBody2D/AnimatedSprite2D
+
+@onready var party = PartyManager.get_party(multiplayer.get_unique_id())
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	if multiplayer.is_server():
 		currentHP = int(stats["hp"])
-	
 	var sync := $InputSynchronizer
 	print ("Player ", name, " | Synchronizer authority: ", sync.get_multiplayer_authority())
 
@@ -49,38 +51,47 @@ func _process(delta: float) -> void:
 	var direction: Vector2 = $InputSynchronizer.direction
 	var moving: bool = direction != Vector2.ZERO
 	var attacking = false
-	if str(name).to_int() == multiplayer.get_unique_id():
-		attacking = Input.is_action_just_pressed("Attack")
-	
 	var catching = false
 	
+	if str(name).to_int() == multiplayer.get_unique_id():
+		attacking = Input.is_action_just_pressed("Attack")
+		catching = Input.is_action_just_pressed("Catch")
+	
 	if (vFacing == -1):
-		$CharacterBody2D/AnimatedSprite2D.play("up")
+		sprite.play("up")
 	if (vFacing == 1):
-		$CharacterBody2D/AnimatedSprite2D.play("down")
+		sprite.play("down")
 	if (facing == -1):
-		$CharacterBody2D/AnimatedSprite2D.play("left")
+		sprite.play("left")
 	if (facing == 1):
-		$CharacterBody2D/AnimatedSprite2D.play("right")
+		sprite.play("right")
 	match (current_state):
 		States.IDLE:
 			$CharacterBody2D.velocity.x = 0
 			$CharacterBody2D.velocity.y = 0
-			$CharacterBody2D/AnimatedSprite2D.frame = 0
-			$CharacterBody2D/AnimatedSprite2D.speed_scale = 0
-			if (attacking):
+			sprite.frame = 0
+			sprite.speed_scale = 0
+			if (catching):
+				change_state(States.CATCH)
+			elif (attacking):
 				change_state(States.ATTACK)
 			elif (moving):
 				change_state(States.WALK)
 		States.WALK:
 			move(direction)
-			if (attacking):
+			if (catching):
+				change_state(States.CATCH)
+			elif (attacking):
 				change_state(States.ATTACK)
 			elif (!moving):
 				change_state(States.IDLE)
 		States.ATTACK:
+			$CharacterBody2D.velocity.x = 0
+			$CharacterBody2D.velocity.y = 0
 			attack()
 		States.CATCH:
+			$CharacterBody2D.velocity.x = 0
+			$CharacterBody2D.velocity.y = 0
 			catch()
 
 func _enter_tree() -> void:
@@ -113,7 +124,7 @@ func move(direction: Vector2):
 	else:
 		facing = 0
 		
-	$CharacterBody2D/AnimatedSprite2D.speed_scale = 1
+	sprite.speed_scale = 1
 
 	$CharacterBody2D.velocity = direction.normalized() * stats.speed
 	
@@ -159,8 +170,38 @@ func take_damage(amount: int) -> void:
 	print("Player ", name, " took ", amount, " damage. HP: ", currentHP)
 
 func catch():
-	pass
-	
+	if (sprite.animation == "right"): $CharacterBody2D/Node2D.rotation = 90.0
+	elif (sprite.animation == "left"): $CharacterBody2D/Node2D.rotation = -45.0 #270 was weird
+	if (sprite.animation == "up"): $CharacterBody2D/Node2D.rotation = 0.0
+	elif (sprite.animation == "down"): $CharacterBody2D/Node2D.rotation = 135.0
+	$CharacterBody2D/AnimationPlayer.play("catch")
+	var id = multiplayer.get_unique_id()
+	if ($CharacterBody2D/Node2D/CatchCast.is_colliding()):
+		var hit = $CharacterBody2D/Node2D/CatchCast.get_collider()
+		if (party.size() < PartyManager.MAX_PARTY_SIZE):
+			var partyOriginSize = party.size()
+			
+			#Chance calc here; aggro on fail
+			var targetHPercent: float = float(hit.currentHP) / float(hit.stats.hp)
+			targetHPercent *= 100
+			#3% chance @ full hp to capture
+			if (maxf(100 - targetHPercent, float(hit.catch_rate)) >= randf_range(1,100)):
+				capture_creature(id, hit.get_capture_data())
+			else:
+				print("Capture Failed\n", hit.variant, " slime was aggro'd")
+				hit.start_chasing($CharacterBody2D)
+			if (partyOriginSize < party.size()): hit.queue_free()
+
+func capture_creature(id: int, creature: Dictionary):
+	PartyManager.add_creature(id, creature)
+	print("Capture Success\n", "Caught a ", creature.variant, " slime")
+	party = PartyManager.get_party(id)
+
 func change_state(state: States):
 	previous_state = current_state
 	current_state = state
+
+
+func _on_animation_player_animation_finished(anim_name: StringName) -> void:
+	if (anim_name == "catch"):
+		change_state(States.IDLE)
