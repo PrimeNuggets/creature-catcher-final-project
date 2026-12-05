@@ -22,6 +22,7 @@ func _ready() -> void:
 		add_player(1)
 		
 	$SlimeSpawner.spawn_initial_slimes()
+	$Sand_Level/SlimeSpawner.spawn_initial_slimes()
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
