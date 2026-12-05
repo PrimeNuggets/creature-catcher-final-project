@@ -34,6 +34,8 @@ var slash_in_progress := false
 var slash_check_pending := false
 @onready var sprite: AnimatedSprite2D = $CharacterBody2D/AnimatedSprite2D
 
+@onready var party = PartyManager.get_party(multiplayer.get_unique_id())
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	if multiplayer.is_server():
@@ -169,11 +171,32 @@ func take_damage(amount: int) -> void:
 
 func catch():
 	if (sprite.animation == "right"): $CharacterBody2D/Node2D.rotation = 90.0
-	elif (sprite.animation == "left"): $CharacterBody2D/Node2D.rotation = 270.0
+	elif (sprite.animation == "left"): $CharacterBody2D/Node2D.rotation = -45.0 #270 was weird
 	if (sprite.animation == "up"): $CharacterBody2D/Node2D.rotation = 0.0
-	elif (sprite.animation == "down"): $CharacterBody2D/Node2D.rotation = 180.0
+	elif (sprite.animation == "down"): $CharacterBody2D/Node2D.rotation = 135.0
 	$CharacterBody2D/AnimationPlayer.play("catch")
-	
+	var id = multiplayer.get_unique_id()
+	if ($CharacterBody2D/Node2D/CatchCast.is_colliding()):
+		var hit = $CharacterBody2D/Node2D/CatchCast.get_collider()
+		if (party.size() < PartyManager.MAX_PARTY_SIZE):
+			var partyOriginSize = party.size()
+			
+			#Chance calc here; aggro on fail
+			var targetHPercent: float = float(hit.currentHP) / float(hit.stats.hp)
+			targetHPercent *= 100
+			#3% chance @ full hp to capture
+			if (maxf(100 - targetHPercent, float(hit.catch_rate)) >= randf_range(1,100)):
+				capture_creature(id, hit.get_capture_data())
+			else:
+				print("Capture Failed\n", hit.variant, " slime was aggro'd")
+				hit.start_chasing($CharacterBody2D)
+			if (partyOriginSize < party.size()): hit.queue_free()
+
+func capture_creature(id: int, creature: Dictionary):
+	PartyManager.add_creature(id, creature)
+	print("Capture Success\n", "Caught a ", creature.variant, " slime")
+	party = PartyManager.get_party(id)
+
 func change_state(state: States):
 	previous_state = current_state
 	current_state = state

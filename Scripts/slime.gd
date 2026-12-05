@@ -26,6 +26,8 @@ var previous_state: States = States.IDLE
 
 var currentHP: int = 0
 
+var catch_rate: int = 3
+
 var chase_target: Node2D
 @export var attack_range: float = 20.0
 @export var chase_speed_multiplier: float = 2.0
@@ -131,6 +133,9 @@ func take_damage(amount: int, attacker: Node2D) -> void:
 		queue_free()
 		return
 	
+	start_chasing(attacker)
+
+func start_chasing(attacker: Node2D):
 	chase_target = attacker
 	change_slime_state(States.CHASE)
 	

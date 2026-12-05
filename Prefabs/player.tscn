@@ -263,6 +263,7 @@ visible = false
 rotation = 5.35467
 target_position = Vector2(3.7591794e-06, 43)
 collision_mask = 2
+collide_with_areas = true
 
 [node name="Net" type="Sprite2D" parent="CharacterBody2D/Node2D/CatchCast" unique_id=1587824062]
 position = Vector2(2.3385494e-06, 30.000002)
