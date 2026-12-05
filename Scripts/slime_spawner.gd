@@ -11,6 +11,11 @@ const SLIME_SCRIPT = preload("res://Scripts/slime.gd")
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	spawn_function = _create_slime
+	slimes.child_exiting_tree.connect(_on_slime_exiting)
+	
+func _on_slime_exiting(slime: Node) -> void:
+	if multiplayer.is_server() and slime.is_in_group("slimes"):
+		spawn_initial_slimes.call_deferred()
 
 
 func spawn_initial_slimes() -> void:

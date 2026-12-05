@@ -10,6 +10,6 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if ($VBoxContainer/Start.button_pressed):
 		WindowControls.single_player = true
-		get_tree().change_scene_to_file("res://Scenes/sandbox.tscn")
+		get_tree().change_scene_to_file("res://Scenes/grasslevel.tscn")
 	if ($VBoxContainer/Start2.button_pressed):
 		get_tree().change_scene_to_file("res://Scenes/multiplayer.tscn")

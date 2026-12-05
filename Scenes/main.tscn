@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://kyjecibgf51x"]
+[gd_scene format=3 uid="uid://qhs2w0rpy6fc"]
 
 [ext_resource type="Texture2D" uid="uid://drsoawy00hk7g" path="res://Graphics/trainer_CHANNELER.png" id="1_8gbba"]
 [ext_resource type="PackedScene" uid="uid://c7agp3pcfld84" path="res://Prefabs/player.tscn" id="1_kry3j"]

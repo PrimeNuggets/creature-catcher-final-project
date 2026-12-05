@@ -150,7 +150,7 @@ func rpc_event(id: int):
 
 @rpc("authority", "call_local", "reliable")
 func start_game() -> void:
-	get_tree().call_deferred("change_scene_to_file", "res://Scenes/sandbox.tscn")
+	get_tree().call_deferred("change_scene_to_file", "res://Scenes/grasslevel.tscn")
 
 #connects to the start button to run the rpc event
 func _on_start_pressed() -> void:

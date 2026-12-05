@@ -24,7 +24,7 @@ enum States {
 var current_state: States = States.IDLE
 var previous_state: States = States.IDLE
 
-var currentHP: int = 0
+var currentHP: float = 0
 
 var catch_rate: int = 3
 
@@ -125,7 +125,7 @@ func take_damage(amount: int, attacker: Node2D) -> void:
 	if not multiplayer.is_server() or is_queued_for_deletion():
 		return
 	
-	currentHP = maxi(currentHP - amount, 0)
+	currentHP = maxf(currentHP - amount, 0)
 	print("Slime ", name, " took ", amount, " damage. HP: ", currentHP)
 	
 	if currentHP == 0:
