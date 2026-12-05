@@ -5,7 +5,7 @@ const SLIME_SCRIPT = preload("res://Scripts/slime.gd")
 @export var slime_textures: Array[Texture2D] = []
 @export var slime_cap: int = 10
 
-@onready var grass_level: TileMapLayer = $"../GrassLevel"
+@onready var grass_level: TileMapLayer = get_node_or_null("../GrassLevel") as TileMapLayer
 @onready var slimes: Node2D = $"../Slimes"
 
 # Called when the node enters the scene tree for the first time.
@@ -16,6 +16,9 @@ func _ready() -> void:
 func _on_slime_exiting(slime: Node) -> void:
 	if multiplayer.is_server() and slime.is_in_group("slimes"):
 		spawn_initial_slimes.call_deferred()
+	
+	if (grass_level == null):
+		grass_level = $"../Background"
 
 
 func spawn_initial_slimes() -> void:
@@ -70,7 +73,7 @@ func _create_slime(data: Variant) -> Node:
 			slime.stats.hp = 5
 			slime.stats.attack = 4
 			slime.stats.speed = 4
-			slime.catch_rate = 10
+			slime.catch_rate = 12
 		1:
 			slime.variant = "blue"
 			if (slime.shiny): slimeSprite.texture = load("res://Graphics/Slime3_shiny.png")
