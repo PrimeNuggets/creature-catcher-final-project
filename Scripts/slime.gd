@@ -125,7 +125,7 @@ func take_damage(amount: int, attacker: Node2D) -> void:
 	if not multiplayer.is_server() or is_queued_for_deletion():
 		return
 	
-	currentHP = maxi(currentHP - amount, 0)
+	currentHP = maxf(currentHP - amount, 0)
 	print("Slime ", name, " took ", amount, " damage. HP: ", currentHP)
 	
 	if currentHP == 0:

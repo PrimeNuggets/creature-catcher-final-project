@@ -2,7 +2,7 @@ extends Node2D
 
 @export var stats = {
 	"hp": 10,
-	"attack": 5,
+	"attack": 2,
 	"speed": 250
 }
 
@@ -22,7 +22,11 @@ var vFacing: int
 @export var player: int
 @export var player_number: int
 
-var currentHP: int = 0
+var currentHP: int = 0:
+	set(value):
+		currentHP = value
+		if is_node_ready():
+			update_player_hp()
 
 const slashDistance := 20.0
 const slashDuration := 0.15
@@ -36,18 +40,56 @@ var slash_check_pending := false
 
 @onready var party = PartyManager.get_party(multiplayer.get_unique_id())
 
+@export var respawn_delay: float = 10.0
+
+@onready var body: CharacterBody2D = $CharacterBody2D
+@onready var normal_collision_layer: int = body.collision_layer
+@onready var normal_collision_mask: int = body.collision_mask
+
+var player_spawnpoint: Vector2
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	if multiplayer.is_server():
+		player_spawnpoint = body.global_position
 		currentHP = int(stats["hp"])
 	var sync := $InputSynchronizer
 	print ("Player ", name, " | Synchronizer authority: ", sync.get_multiplayer_authority())
+	update_player_hp()
 
+func update_player_hp() -> void:
+	if currentHP == 0:
+		change_state(States.DEAD)
+		body.velocity = Vector2.ZERO
+		body.collision_layer = 0
+		body.collision_mask = 0
+		slash_check_pending = false
+		slash_fx.hide()
+		body.hide()
+	elif current_state == States.DEAD:
+		body.collision_layer = normal_collision_layer
+		body.collision_mask = normal_collision_mask
+		body.show()
+		change_state(States.IDLE)
+		
+@rpc("authority", "call_local", "reliable")
+func return_to_spawn(spawn_position: Vector2) -> void:
+	body.velocity = Vector2.ZERO
+	body.global_position = spawn_position
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	if (!multiplayer.is_server() && !WindowControls.single_player):
+	if not multiplayer.is_server() and not WindowControls.single_player:
+		if name.to_int() == multiplayer.get_unique_id():
+			if Input.is_action_just_pressed("Attack"):
+				request_attack.rpc_id(1)
+			if Input.is_action_just_pressed("Catch"):
+				request_catch.rpc_id(1)
 		return
+	
+	if current_state == States.DEAD:
+		return
+	
 	var direction: Vector2 = $InputSynchronizer.direction
 	var moving: bool = direction != Vector2.ZERO
 	var attacking = false
@@ -98,6 +140,8 @@ func _enter_tree() -> void:
 	$InputSynchronizer.set_multiplayer_authority(name.to_int())
 
 func _physics_process(delta: float) -> void:
+	if current_state == States.DEAD:
+		return
 	if (!multiplayer.is_server() && !WindowControls.single_player):
 		return
 	$CharacterBody2D.move_and_slide()
@@ -144,11 +188,8 @@ func attack() -> void:
 	if current_state == States.ATTACK:
 		change_state(States.IDLE)
 
-@rpc("any_peer", "call_remote", "reliable")
+@rpc("authority", "call_remote", "reliable")
 func receive_slash(direction: Vector2) -> void:
-	if multiplayer.get_remote_sender_id() != str(name).to_int():
-		return
-		
 	show_slash(direction)
 	
 func show_slash(direction: Vector2) -> void:
@@ -161,6 +202,11 @@ func show_slash(direction: Vector2) -> void:
 	
 	await get_tree().create_timer(slashDuration).timeout
 	slash_fx.hide()
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_attack() -> void:
+	if currentHP > 0 and current_state in [States.IDLE, States.WALK]:
+		change_state(States.ATTACK)
 	
 func take_damage(amount: int) -> void:
 	if (not multiplayer.is_server() or currentHP <= 0):
@@ -168,6 +214,21 @@ func take_damage(amount: int) -> void:
 	
 	currentHP = maxi(currentHP - amount, 0)
 	print("Player ", name, " took ", amount, " damage. HP: ", currentHP)
+	
+	if currentHP > 0:
+		return
+	
+	var time_left := respawn_delay
+	
+	while time_left > 0.0:
+		print("Player ", name, " will respawn in ", ceili(time_left), "s")
+		var wait_time := minf(1.0, time_left)
+		await get_tree().create_timer(wait_time).timeout
+		time_left -= wait_time
+	
+	return_to_spawn.rpc(player_spawnpoint)
+	currentHP = int(stats["hp"])
+	print("Player ", name, " has respawned")
 
 func catch():
 	if (sprite.animation == "right"): $CharacterBody2D/Node2D.rotation = 90.0
@@ -196,6 +257,11 @@ func capture_creature(id: int, creature: Dictionary):
 	PartyManager.add_creature(id, creature)
 	print("Capture Success\n", "Caught a ", creature.variant, " slime")
 	party = PartyManager.get_party(id)
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_catch() -> void:
+	if currentHP > 0 and current_state in [States.IDLE, States.WALK]:
+		change_state(States.CATCH)
 
 func change_state(state: States):
 	previous_state = current_state
