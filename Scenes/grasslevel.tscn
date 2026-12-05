@@ -138,7 +138,7 @@ metadata/_better_terrain = {
 }
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ty0te"]
-size = Vector2(3473, 30)
+size = Vector2(3508.5, 30)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w4mfu"]
 size = Vector2(44.5, 662)
@@ -174,7 +174,7 @@ script = null
 [node name="World_Border" type="StaticBody2D" parent="." unique_id=846717999]
 
 [node name="TopWall" type="CollisionShape2D" parent="World_Border" unique_id=317587314]
-position = Vector2(549, -2)
+position = Vector2(566.75, -2)
 shape = SubResource("RectangleShape2D_ty0te")
 
 [node name="BottomWall" type="CollisionShape2D" parent="World_Border" unique_id=2137139543]
