@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://ceor4ekrw0lrh" path="res://Scripts/slime_spawner.gd" id="5_01bb0"]
 [ext_resource type="Texture2D" uid="uid://c1kfnt25ounv7" path="res://Graphics/Slime2.png" id="6_6vtcy"]
 [ext_resource type="Texture2D" uid="uid://cuma5dvlhga6h" path="res://Graphics/Slime3.png" id="7_k5snf"]
+[ext_resource type="PackedScene" uid="uid://ckb04jayn0get" path="res://Scenes/sand_level.tscn" id="8_imf3m"]
+[ext_resource type="PackedScene" uid="uid://bifhh4wgorq7x" path="res://Scenes/rocklevel.tscn" id="9_d5b04"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3h184"]
 texture = ExtResource("2_tf07c")
@@ -155,3 +157,9 @@ slime_textures = Array[Texture2D]([ExtResource("6_6vtcy"), ExtResource("7_k5snf"
 [node name="Slimes" type="Node2D" parent="." unique_id=259626288]
 
 [node name="Players" type="Node" parent="." unique_id=1161866910]
+
+[node name="Sand_Level" parent="." unique_id=1408973529 instance=ExtResource("8_imf3m")]
+position = Vector2(1152, 0)
+
+[node name="RockLevel" parent="." unique_id=1577125477 instance=ExtResource("9_d5b04")]
+position = Vector2(-1152, 0)
