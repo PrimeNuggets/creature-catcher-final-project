@@ -24,7 +24,7 @@ enum States {
 var current_state: States = States.IDLE
 var previous_state: States = States.IDLE
 
-var currentHP: int = 0
+var currentHP: float = 0
 
 var catch_rate: int = 6 #% at full hp
 

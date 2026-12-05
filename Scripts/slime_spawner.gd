@@ -5,12 +5,15 @@ const SLIME_SCRIPT = preload("res://Scripts/slime.gd")
 @export var slime_textures: Array[Texture2D] = []
 @export var slime_cap: int = 10
 
-@onready var grass_level: TileMapLayer = $"../GrassLevel"
+@onready var grass_level: TileMapLayer = get_node_or_null("../GrassLevel") as TileMapLayer
 @onready var slimes: Node2D = $"../Slimes"
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	spawn_function = _create_slime
+	
+	if (grass_level == null):
+		grass_level = $"../Background"
 
 
 func spawn_initial_slimes() -> void:
