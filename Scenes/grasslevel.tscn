@@ -137,6 +137,12 @@ metadata/_better_terrain = {
 &"version": "0.2"
 }
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ty0te"]
+size = Vector2(3473, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_w4mfu"]
+size = Vector2(44.5, 662)
+
 [node name="Grass" type="Node2D" unique_id=492564415]
 script = ExtResource("1_qiyyc")
 
@@ -164,3 +170,21 @@ position = Vector2(1152, 0)
 [node name="RockLevel" parent="." unique_id=1577125477 instance=ExtResource("9_d5b04")]
 position = Vector2(-1152, 0)
 script = null
+
+[node name="World_Border" type="StaticBody2D" parent="." unique_id=846717999]
+
+[node name="TopWall" type="CollisionShape2D" parent="World_Border" unique_id=317587314]
+position = Vector2(549, -2)
+shape = SubResource("RectangleShape2D_ty0te")
+
+[node name="BottomWall" type="CollisionShape2D" parent="World_Border" unique_id=2137139543]
+position = Vector2(582.5, 664)
+shape = SubResource("RectangleShape2D_ty0te")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World_Border" unique_id=871788335]
+position = Vector2(-1165, 329)
+shape = SubResource("RectangleShape2D_w4mfu")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="World_Border" unique_id=1268587931]
+position = Vector2(2317, 329)
+shape = SubResource("RectangleShape2D_w4mfu")
