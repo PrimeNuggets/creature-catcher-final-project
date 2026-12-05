@@ -56,6 +56,10 @@ func _ready() -> void:
 	var sync := $InputSynchronizer
 	print ("Player ", name, " | Synchronizer authority: ", sync.get_multiplayer_authority())
 	update_player_hp()
+	if (multiplayer.get_unique_id() == player):
+		$CharacterBody2D/Camera2D.make_current()
+	else:
+		$CharacterBody2D/Camera2D.enabled = false
 
 func update_player_hp() -> void:
 	if currentHP == 0:

@@ -272,6 +272,15 @@ scale = Vector2(0.075, 0.075)
 texture = ExtResource("4_knrd4")
 flip_h = true
 
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=2128869427]
+zoom = Vector2(2, 2)
+limit_left = -1152
+limit_top = -1
+limit_right = 2304
+limit_bottom = 647
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
+
 [node name="InputSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=569778386]
 replication_config = SubResource("SceneReplicationConfig_2nftw")
 script = ExtResource("3_y5hcb")

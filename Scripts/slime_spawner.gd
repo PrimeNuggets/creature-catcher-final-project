@@ -148,5 +148,3 @@ func _create_slime(data: Variant) -> Node:
 	slime.add_child(sync)
 	
 	return slime
-
-#func summon_slime()
