@@ -26,7 +26,7 @@ var previous_state: States = States.IDLE
 
 var currentHP: int = 0
 
-var catch_rate: int = 3
+var catch_rate: int = 6 #% at full hp
 
 var chase_target: Node2D
 @export var attack_range: float = 20.0
