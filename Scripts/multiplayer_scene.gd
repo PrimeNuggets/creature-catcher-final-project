@@ -40,7 +40,7 @@ func _process(delta: float) -> void:
 		get_tree().change_scene_to_file("res://Scenes/intro.tscn")
 	if (port_valid()):
 		$VBoxContainer/Port.text = "Current Port: " + str(port)
-	$VBoxContainer/ServerInput.visible = !host
+	$VBoxContainer/HBoxContainer/CopyIP.visible = host
 	$VBoxContainer/Start.visible = host
 	if (host):
 		$VBoxContainer/StartStatus.text = "Hosting"
@@ -88,6 +88,22 @@ func _local_ip() -> void:
 	#sets the ip to the localhost
 	ip = "127.0.0.1"
 
+func copy_ip() -> void:
+	#instantiates the UPNP class
+	var upnp = UPNP.new()
+	#ensures that the upnp is working as intended
+	var res = upnp.discover()
+	assert(res == UPNP.UPNP_RESULT_SUCCESS, "UPNP Discover Failed due to %s" % res)
+	assert(upnp.get_gateway() && upnp.get_gateway().is_valid_gateway(), "UPNP Invalid Gateway")
+	
+	#validates the current ip & port
+	var portMap = upnp.add_port_mapping(port)
+	assert(portMap == UPNP.UPNP_RESULT_SUCCESS, "UPNP Port Map Failed due to %s" % portMap)
+	
+	#sets the ip variable to the user's external ip
+	ip = upnp.query_external_address()
+	DisplayServer.clipboard_set(str(ip))
+
 #connects to the line edit for inputting another's ip
 func _on_ip_text_submitted(new_text: String) -> void:
 	#disables the activation of the start button
@@ -95,7 +111,7 @@ func _on_ip_text_submitted(new_text: String) -> void:
 	#sets the ip variable
 	if (new_text.is_empty()):
 		_local_ip()
-		$VBoxContainer/ServerInput.text = ip
+		$VBoxContainer/HBoxContainer/ServerInput.text = ip
 	else:
 		ip = new_text
 
@@ -123,7 +139,6 @@ func _on_server_pressed() -> void:
 	#enables the activation of the start button
 	started = true
 	if (host):
-		_local_ip()
 		#creates a server at the input port
 		multi_peer.create_server(port)
 		multiplayer.multiplayer_peer = multi_peer

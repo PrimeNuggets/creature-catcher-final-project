@@ -28,8 +28,18 @@ layout_mode = 2
 placeholder_text = "8000"
 backspace_deletes_composite_character_enabled = true
 
-[node name="ServerInput" type="LineEdit" parent="VBoxContainer" unique_id=1233527179]
-custom_minimum_size = Vector2(0, 30)
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1933731581]
+layout_mode = 2
+size_flags_horizontal = 0
+alignment = 1
+
+[node name="CopyIP" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=287691840]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text = "Copy IP"
+
+[node name="ServerInput" type="LineEdit" parent="VBoxContainer/HBoxContainer" unique_id=1233527179]
+custom_minimum_size = Vector2(1000, 30)
 layout_mode = 2
 placeholder_text = "Enter Server"
 backspace_deletes_composite_character_enabled = true
@@ -60,6 +70,7 @@ text = "Back"
 
 [connection signal="pressed" from="VBoxContainer/StartStatus" to="." method="_on_status_button_pressed"]
 [connection signal="text_submitted" from="VBoxContainer/PortInput" to="." method="_on_port_text_submitted"]
-[connection signal="text_submitted" from="VBoxContainer/ServerInput" to="." method="_on_ip_text_submitted"]
+[connection signal="pressed" from="VBoxContainer/HBoxContainer/CopyIP" to="." method="copy_ip"]
+[connection signal="text_submitted" from="VBoxContainer/HBoxContainer/ServerInput" to="." method="_on_ip_text_submitted"]
 [connection signal="pressed" from="VBoxContainer/Host_Join" to="." method="_on_server_pressed"]
 [connection signal="pressed" from="VBoxContainer/Start" to="." method="_on_start_pressed"]
