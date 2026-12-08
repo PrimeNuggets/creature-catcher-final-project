@@ -71,6 +71,6 @@ text = "Back"
 [connection signal="pressed" from="VBoxContainer/StartStatus" to="." method="_on_status_button_pressed"]
 [connection signal="text_submitted" from="VBoxContainer/PortInput" to="." method="_on_port_text_submitted"]
 [connection signal="pressed" from="VBoxContainer/HBoxContainer/CopyIP" to="." method="copy_ip"]
-[connection signal="text_submitted" from="VBoxContainer/HBoxContainer/ServerInput" to="." method="_on_ip_text_submitted"]
+[connection signal="text_changed" from="VBoxContainer/HBoxContainer/ServerInput" to="." method="_on_ip_text_submitted"]
 [connection signal="pressed" from="VBoxContainer/Host_Join" to="." method="_on_server_pressed"]
 [connection signal="pressed" from="VBoxContainer/Start" to="." method="_on_start_pressed"]

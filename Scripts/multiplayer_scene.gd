@@ -4,7 +4,7 @@ extends Control
 var port: int = 8000
 
 #stores the user's ip as a variable
-var ip
+var ip: String
 
 #determines whether the player is the host
 var host: bool = true
@@ -140,8 +140,12 @@ func _on_server_pressed() -> void:
 	started = true
 	if (host):
 		#creates a server at the input port
-		multi_peer.create_server(port)
+		var error = multi_peer.create_server(port)
+		if error != OK:
+			print("Failed to host server: ", error)
+			return
 		multiplayer.multiplayer_peer = multi_peer
+		
 		$VBoxContainer/Space.text = "Server Hosted at\n" + ip + ":" + str(port) + "\n"
 		print("Hosting from port: " + str(port))
 		player_id = 1

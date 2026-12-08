@@ -52,7 +52,7 @@ var player_spawnpoint: Vector2
 func _ready() -> void:
 	if multiplayer.is_server():
 		player_spawnpoint = body.global_position
-		currentHP = int(stats["hp"])
+	currentHP = int(stats["hp"])
 	var sync := $InputSynchronizer
 	print ("Player ", name, " | Synchronizer authority: ", sync.get_multiplayer_authority())
 	update_player_hp()
