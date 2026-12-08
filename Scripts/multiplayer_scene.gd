@@ -148,8 +148,8 @@ func _on_server_pressed() -> void:
 		print("Player ID: ", player_id)
 	else:
 		#connects the user to the target ip
-		print("Connecting to " + ip + ":" + str(port))
-		$VBoxContainer/ConnectionStatus.text = "Connecting to " + ip + ":" + str(port)
+		print("Connecting to " + str(ip) + ":" + str(port))
+		$VBoxContainer/ConnectionStatus.text = "Connecting to " + str(ip) + ":" + str(port)
 		multi_peer.create_client(ip, port)
 		multiplayer.multiplayer_peer = multi_peer
 		#internally add another player
