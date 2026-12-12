@@ -27,7 +27,10 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	pass
+	if (WindowControls.spawn_boss):
+		$SpawnBoss.start()
+		if ($SpawnBoss.timeout):
+			$Boss.show()
 	
 func register_player(peer_id: int) -> int:
 	player_ids[peer_id] = next_player_id

@@ -53,6 +53,7 @@ func _ready() -> void:
 	if multiplayer.is_server():
 		player_spawnpoint = body.global_position
 	currentHP = int(stats["hp"])
+	$"CharacterBody2D/RespawnText".hide()
 	var sync := $InputSynchronizer
 	print ("Player ", name, " | Synchronizer authority: ", sync.get_multiplayer_authority())
 	update_player_hp()
@@ -69,11 +70,13 @@ func update_player_hp() -> void:
 		body.collision_mask = 0
 		slash_check_pending = false
 		slash_fx.hide()
-		body.hide()
+		$"CharacterBody2D/RespawnText".show()
+		sprite.hide()
 	elif current_state == States.DEAD:
 		body.collision_layer = normal_collision_layer
 		body.collision_mask = normal_collision_mask
-		body.show()
+		$"CharacterBody2D/RespawnText".hide()
+		sprite.show()
 		change_state(States.IDLE)
 		
 @rpc("authority", "call_local", "reliable")
@@ -227,6 +230,7 @@ func take_damage(amount: int) -> void:
 	
 	while time_left > 0.0:
 		print("Player ", name, " will respawn in ", ceili(time_left), "s")
+		$"CharacterBody2D/RespawnText".text = "Respawning in " + str(ceili(time_left)) + "s"
 		var wait_time := minf(1.0, time_left)
 		await get_tree().create_timer(wait_time).timeout
 		time_left -= wait_time

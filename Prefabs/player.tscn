@@ -224,6 +224,12 @@ properties/11/replication_mode = 0
 properties/12/path = NodePath("CharacterBody2D:visible")
 properties/12/spawn = true
 properties/12/replication_mode = 1
+properties/13/path = NodePath("CharacterBody2D/RespawnText:text")
+properties/13/spawn = true
+properties/13/replication_mode = 1
+properties/14/path = NodePath("CharacterBody2D/RespawnText:visible")
+properties/14/spawn = true
+properties/14/replication_mode = 1
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_2nftw"]
 properties/0/path = NodePath("InputSynchronizer:direction")
@@ -289,6 +295,22 @@ limit_right = 2304
 limit_bottom = 647
 drag_horizontal_enabled = true
 drag_vertical_enabled = true
+
+[node name="RespawnText" type="Label" parent="CharacterBody2D" unique_id=1866790354]
+z_index = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -71.5
+offset_top = -11.5
+offset_right = 71.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "Respawning in 10s"
+horizontal_alignment = 1
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=884170600]
 replication_config = SubResource("SceneReplicationConfig_knrd4")

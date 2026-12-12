@@ -1,6 +1,7 @@
 extends Node
 
 var single_player: bool
+var spawn_boss: bool = false
 
 func _process(delta: float) -> void:
 	if (Input.is_action_just_pressed("Quit")):
