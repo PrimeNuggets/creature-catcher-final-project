@@ -13,6 +13,12 @@ var unique_id: int
 var owner_peer_id: int = 0
 var owner_type: String = "wild"
 
+var follow_offset: Vector2 = Vector2.ZERO
+var owner_body: CharacterBody2D
+
+@export var follow_speed: float = 250.0
+@export var follow_threshold: float = 3.0
+
 enum States {
 	IDLE,
 	WALK,
@@ -57,15 +63,21 @@ func _ready() -> void:
 		print("Owner ID: ", owner_peer_id)
 		print("Creature ID: ", unique_id)
 		print("Current HP: ", currentHP)
-	currentHP = int(stats.hp)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(delta: float) -> void:
-	if is_tamed():
+	if is_queued_for_deletion():
 		return
 	
 	attack_time_left = maxf(attack_time_left - delta, 0.0)
+	
+	if is_tamed():
+		if current_state in [States.CHASE, States.ATTACK]:
+			companion_combat(delta)
+		else:
+			follow_owner(delta)
+		return
 	
 	match current_state:
 		States.IDLE:
@@ -86,9 +98,23 @@ func _physics_process(delta: float) -> void:
 			if not is_instance_valid(chase_target):
 				stop_chasing()
 				return
-				
-			var target_player := chase_target.get_parent()
-			if int(target_player.get("currentHP")) <= 0:
+			
+			if chase_target.is_queued_for_deletion():
+				stop_chasing()
+				return
+			
+			var target_entity: Node
+			var targeting_player := chase_target is CharacterBody2D
+			
+			if targeting_player:
+				target_entity = chase_target.get_parent()
+			elif chase_target.is_in_group("companions"):
+				target_entity = chase_target
+			else:
+				stop_chasing()
+				return
+			
+			if float (target_entity.get("currentHP")) <= 0:
 				stop_chasing()
 				return
 			
@@ -111,7 +137,12 @@ func _physics_process(delta: float) -> void:
 			
 			if attack_time_left <= 0.0:
 				attack_time_left = attack_cooldown
-				target_player.call("take_damage", int(stats["attack"]))
+				
+				if targeting_player:
+					alert_companions(chase_target)
+					target_entity.call("take_damage", int(stats["attack"]))
+				else:
+					target_entity.call("take_damage", int(stats["attack"]), self)
 			
 func pick_wander_target() -> Vector2:
 	var offset := Vector2(
@@ -140,8 +171,15 @@ func take_damage(amount: int, attacker: Node2D) -> void:
 	
 	if currentHP == 0:
 		change_slime_state(States.DEAD)
+		
+		if is_tamed():
+			PartyManager.recover_creature(owner_peer_id, unique_id)
+		
 		queue_free()
 		return
+	
+	if not is_tamed() and attacker is CharacterBody2D:
+		alert_companions(attacker)
 	
 	start_chasing(attacker)
 
@@ -167,8 +205,76 @@ func get_capture_data():
 		"variant": variant,
 		"shiny": shiny,
 		"summoned": false,
+		"recovering": false,
 		"texture_path": sprite.texture.resource_path
 	}
 
 func is_tamed() -> bool:
 	return owner_type != "wild"
+
+func follow_owner(delta: float) -> void:
+	if not is_instance_valid(owner_body):
+		return
+
+	var follow_position := owner_body.global_position + follow_offset
+
+	var distance := global_position.distance_to(follow_position)
+
+	if distance > follow_threshold:
+		if current_state != States.WALK:
+			change_slime_state(States.WALK)
+
+		global_position = global_position.move_toward(
+			follow_position,
+			follow_speed * delta
+		)
+	else:
+		if current_state != States.IDLE:
+			change_slime_state(States.IDLE)
+
+func alert_companions(player_body: Node2D) -> void:
+	var player_id := player_body.get_parent().name.to_int()
+	
+	for companion in get_tree().get_nodes_in_group("companions"):
+		if companion.owner_peer_id == player_id:
+			if not companion.is_queued_for_deletion():
+				companion.start_chasing(self)
+
+func companion_combat(delta: float) -> void:
+	if not is_instance_valid(chase_target):
+		stop_chasing()
+		return
+	
+	if chase_target.is_queued_for_deletion():
+		stop_chasing()
+		return
+	
+	if not chase_target.is_in_group("slimes"):
+		stop_chasing()
+		return
+	
+	var distance := global_position.distance_to(
+		chase_target.global_position
+	)
+	
+	if distance > attack_range + 0.1:
+		if current_state != States.CHASE:
+			change_slime_state(States.CHASE)
+			
+		var step := minf(
+			follow_speed * delta,
+			distance - attack_range
+		)
+		
+		global_position = global_position.move_toward(
+			chase_target.global_position,
+			step
+		)
+		return
+	
+	if current_state != States.ATTACK:
+		change_slime_state(States.ATTACK)
+		
+	if attack_time_left <= 0.0:
+		attack_time_left = attack_cooldown
+		chase_target.call("take_damage", int(stats["attack"]), self)
