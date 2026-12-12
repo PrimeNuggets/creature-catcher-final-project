@@ -1,4 +1,5 @@
 extends Node
+signal party_updated(peer_id: int)
 
 const MAX_PARTY_SIZE: int = 4
 
@@ -19,6 +20,11 @@ func add_creature(peer_id: int, creature: Dictionary) -> bool:
 		data.unique_id = next_creature_id
 		next_creature_id += 1
 	party.append(data)
+	party_updated.emit(peer_id)
+	
+	if not WindowControls.single_player and peer_id != multiplayer.get_unique_id():
+		sync_party.rpc_id(peer_id, party)
+		
 	return true
 
 func get_party(peer_id: int) -> Array:
@@ -29,3 +35,9 @@ func find_creature(peer_id: int, creature_id: int) -> Dictionary:
 		if (creature.unique_id == creature_id):
 			return creature
 	return {}
+
+@rpc("authority", "call_remote", "reliable")
+func sync_party(updated_party: Array) -> void:
+	var peer_id := multiplayer.get_unique_id()
+	parties[peer_id] = updated_party.duplicate(true)
+	party_updated.emit(peer_id)
