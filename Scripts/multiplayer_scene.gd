@@ -109,7 +109,7 @@ func _on_ip_text_submitted(new_text: String) -> void:
 	#disables the activation of the start button
 	started = false
 	#sets the ip variable
-	if (new_text.is_empty()):
+	if (new_text.is_empty() || new_text == ""):
 		_local_ip()
 		$VBoxContainer/HBoxContainer/ServerInput.text = ip
 	else:

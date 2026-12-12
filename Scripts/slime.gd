@@ -21,12 +21,12 @@ enum States {
 	DEAD,
 	CHASE
 }
-var current_state: States = States.IDLE
+@export var current_state: States = States.IDLE
 var previous_state: States = States.IDLE
 
-var currentHP: float = 0
+@export var currentHP: float = 0
 
-var catch_rate: int = 6 #% at full hp
+@export var catch_rate: int = 6 #% at full hp
 
 var chase_target: Node2D
 @export var attack_range: float = 20.0
@@ -57,6 +57,7 @@ func _ready() -> void:
 		print("Owner ID: ", owner_peer_id)
 		print("Creature ID: ", unique_id)
 		print("Current HP: ", currentHP)
+	currentHP = int(stats.hp)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

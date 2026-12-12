@@ -1,7 +1,7 @@
 extends Node2D
 
 @export var stats = {
-	"hp": 10,
+	"hp": 20,
 	"attack": 2,
 	"speed": 250
 }
@@ -144,6 +144,7 @@ func _process(delta: float) -> void:
 
 func _enter_tree() -> void:
 	$InputSynchronizer.set_multiplayer_authority(name.to_int())
+	$MultiplayerSynchronizer.set_multiplayer_authority(1)
 
 func _physics_process(delta: float) -> void:
 	if current_state == States.DEAD:
