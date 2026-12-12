@@ -4,6 +4,13 @@ extends Node2D
 
 var player_ids: Dictionary = {}
 var next_player_id: int = 1
+
+var boss_fight_starting: bool = false
+
+var music = {
+	"boss": load("res://Audio/BGM/john_evil-evil-boss-theme-431859.mp3"),
+	"normal": load("res://Audio/BGM/spencer_yk-little-slimex27s-adventure-151007.mp3"),
+}
 	
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -27,7 +34,10 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	pass
+	if (WindowControls.spawn_boss):
+		if (!boss_fight_starting):
+			$SpawnBoss.start()
+			boss_fight_starting = true
 	
 func register_player(peer_id: int) -> int:
 	player_ids[peer_id] = next_player_id
@@ -57,3 +67,9 @@ func del_player(id: int):
 	if not $Players.has_node(str(id)):
 		return
 	$Players.get_node(str(id)).queue_free()
+
+
+func _on_spawn_boss_timeout() -> void:
+	if (!WindowControls.spawn_boss): return
+	$Boss.show()
+	$MusicPlayer2D.play("res://Audio/BGM/john_evil-evil-boss-theme-431859.mp3")

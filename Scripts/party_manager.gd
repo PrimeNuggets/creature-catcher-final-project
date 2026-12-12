@@ -22,6 +22,7 @@ func add_creature(peer_id: int, creature: Dictionary) -> bool:
 	if (int(data.get("unique_id", 0)) <= 0):
 		data.unique_id = next_creature_id
 		next_creature_id += 1
+	WindowControls.spawn_boss = true
 	
 	party.append(data)
 	notify_party_updated(peer_id)
