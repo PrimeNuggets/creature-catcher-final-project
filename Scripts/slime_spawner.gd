@@ -14,7 +14,7 @@ func _ready() -> void:
 	slimes.child_exiting_tree.connect(_on_slime_exiting)
 	
 func _on_slime_exiting(slime: Node) -> void:
-	if multiplayer.is_server() and slime.is_in_group("slimes"):
+	if slime.is_in_group("slimes") and slime.owner_type == "wild":
 		spawn_initial_slimes.call_deferred()
 
 
@@ -32,7 +32,7 @@ func spawn_initial_slimes() -> void:
 	var to_screen := slimes.get_global_transform_with_canvas()
 	
 	for cell in cells:
-		if slimes.get_child_count() >= slime_cap:
+		if get_wild_slime_count() >= slime_cap:
 			break
 		
 		var tile_center := grass_level.map_to_local(cell)
@@ -50,6 +50,63 @@ func spawn_initial_slimes() -> void:
 			"texture_index": texture_index,
 			"shiny": randi_range(1,64) == 1,
 		})
+
+func summon_slime(peer_id: int, slot: int) -> void:
+	var party = PartyManager.get_party(peer_id)
+	
+	if slot < 0 or slot >= party.size():
+		return
+	
+	var creature: Dictionary = party[slot]
+	
+	for slime in slimes.get_children():
+		if slime.owner_peer_id == peer_id and slime.unique_id == creature.unique_id:
+			return
+		
+		var player_node := get_node_or_null("../Players/" + str(peer_id))
+		if player_node == null or player_node.currentHP <= 0:
+			return
+		
+		var player_body := player_node.get_node("CharacterBody2D") as CharacterBody2D
+		
+		var spawn_offsets:= [
+			Vector2 (-40, 0),
+			Vector2 (40, 0),
+			Vector2 (0, -40),
+			Vector2 (0, 40)
+		]
+		
+		var spawn_pos := slimes.to_local(player_body.global_position)
+		spawn_pos += spawn_offsets[slot]
+		
+		print("Player position: ", player_body.global_position)
+		print("Slime position: ", slimes.to_global(spawn_pos))
+		
+		var texture_index: int
+		
+		match creature.variant:
+			"red":
+				texture_index = 0
+			"blue":
+				texture_index = 1
+			_:
+				return
+				
+		var summoned_slime := spawn({
+			"position": spawn_pos,
+			"texture_index": texture_index,
+			"unique_id": creature.unique_id,
+			"base_stats": creature.base_stats,
+			"hp": creature.hp,
+			"shiny": creature.shiny,
+			"owner_type": "tamed",
+			"owner_peer_id": peer_id
+		})
+		
+		if summoned_slime != null:
+			print("Successfully summoned ", creature.variant, " slime!")
+		else:
+			print("Failed to spawn... skill issue.")
 
 #Initial Spawning
 func _create_slime(data: Variant) -> Node:
@@ -80,9 +137,14 @@ func _create_slime(data: Variant) -> Node:
 	slime.add_child(slimeSprite)
 	
 	slime.collision_layer = 0
-	slime.set_collision_layer_value(2, true)
 	slime.collision_mask = 0
-	slime.add_to_group("slimes")
+	
+	if data.get("owner_type", "wild") == "wild":
+		slime.set_collision_layer_value(2, true)
+		slime.add_to_group("slimes")
+	else:
+		slime.set_collision_layer_value(3, true)
+		slime.add_to_group("companions")
 	
 	var circle := CircleShape2D.new()
 	var slime_size := slimeSprite.get_rect().size
@@ -148,3 +210,12 @@ func _create_slime(data: Variant) -> Node:
 	slime.add_child(sync)
 	
 	return slime
+	
+func get_wild_slime_count() -> int:
+	var count: int = 0
+		
+	for slime in slimes.get_children():
+		if slime.owner_type == "wild":
+			count += 1
+				
+	return count

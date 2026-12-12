@@ -38,7 +38,7 @@ var slash_in_progress := false
 var slash_check_pending := false
 @onready var sprite: AnimatedSprite2D = $CharacterBody2D/AnimatedSprite2D
 
-@onready var party = PartyManager.get_party(multiplayer.get_unique_id())
+@onready var party = PartyManager.get_party(name.to_int())
 
 @export var respawn_delay: float = 10.0
 
@@ -83,6 +83,8 @@ func return_to_spawn(spawn_position: Vector2) -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+	summon_slime()
+	
 	if not multiplayer.is_server() and not WindowControls.single_player:
 		if name.to_int() == multiplayer.get_unique_id():
 			if Input.is_action_just_pressed("Attack"):
@@ -241,7 +243,8 @@ func catch():
 	if (sprite.animation == "up"): $CharacterBody2D/Node2D.rotation = 0.0
 	elif (sprite.animation == "down"): $CharacterBody2D/Node2D.rotation = 135.0
 	$CharacterBody2D/AnimationPlayer.play("catch")
-	var id = multiplayer.get_unique_id()
+	var id = name.to_int()
+	party = PartyManager.get_party(id)
 	if ($CharacterBody2D/Node2D/CatchCast.is_colliding()):
 		var hit = $CharacterBody2D/Node2D/CatchCast.get_collider()
 		if (party.size() < PartyManager.MAX_PARTY_SIZE):
@@ -259,9 +262,9 @@ func catch():
 			if (partyOriginSize < party.size()): hit.queue_free()
 
 func capture_creature(id: int, creature: Dictionary):
-	PartyManager.add_creature(id, creature)
-	print("Capture Success\n", "Caught a ", creature.variant, " slime")
-	party = PartyManager.get_party(id)
+	if PartyManager.add_creature(id, creature):
+		print("Capture Success\n", "Caught a ", creature.variant, " slime")
+		party = PartyManager.get_party(id)
 
 @rpc("any_peer", "call_remote", "reliable")
 func request_catch() -> void:
@@ -276,3 +279,38 @@ func change_state(state: States):
 func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 	if (anim_name == "catch"):
 		change_state(States.IDLE)
+		
+func summon_slime() -> void:
+	if Input.is_key_pressed(KEY_1):
+		print("1 key detected")
+		print("Player node: ", name)
+		print("Player ID: ", multiplayer.get_unique_id())
+	
+	if name.to_int() != multiplayer.get_unique_id():
+		return
+	
+	for i in range(PartyManager.MAX_PARTY_SIZE):
+		if Input.is_action_just_pressed("SummonSlot" + str(i + 1)):
+			print("Summoning slime...", i + 1)
+			
+			if multiplayer.is_server():
+				request_summon(i)
+			else:
+				request_summon.rpc_id(1, i)
+				
+@rpc("any_peer", "call_remote", "reliable")
+func request_summon(slot: int) -> void:
+	var sender_id := multiplayer.get_remote_sender_id()
+	
+	if sender_id == 0:
+		sender_id = multiplayer.get_unique_id()
+	
+	if sender_id != name.to_int():
+		return
+	
+	if currentHP <= 0:
+		return
+		
+	var spawner := get_node("../../SlimeSpawner")
+	spawner.summon_slime(sender_id, slot)
+		
