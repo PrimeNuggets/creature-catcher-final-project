@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://cuma5dvlhga6h" path="res://Graphics/Slime3.png" id="7_k5snf"]
 [ext_resource type="PackedScene" uid="uid://ckb04jayn0get" path="res://Scenes/sand_level.tscn" id="8_imf3m"]
 [ext_resource type="PackedScene" uid="uid://bifhh4wgorq7x" path="res://Scenes/rocklevel.tscn" id="9_d5b04"]
+[ext_resource type="PackedScene" uid="uid://bw2r3ydmx02ae" path="res://Prefabs/boss.tscn" id="10_d5b04"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3h184"]
 texture = ExtResource("2_tf07c")
@@ -188,3 +189,6 @@ shape = SubResource("RectangleShape2D_w4mfu")
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="World_Border" unique_id=1268587931]
 position = Vector2(2317, 329)
 shape = SubResource("RectangleShape2D_w4mfu")
+
+[node name="Boss" parent="." unique_id=2003719910 instance=ExtResource("10_d5b04")]
+position = Vector2(592, 293)
