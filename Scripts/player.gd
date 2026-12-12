@@ -258,7 +258,14 @@ func catch():
 			var targetHPercent: float = float(hit.currentHP) / float(hit.stats.hp)
 			targetHPercent *= 100
 			#3% chance @ full hp to capture
-			if (maxf(100 - targetHPercent, float(hit.catch_rate)) >= randf_range(1,100) && hit.owner_type == "wild"):
+			var success = (
+				(
+					maxf(100 - targetHPercent, float(hit.catch_rate)) >= randf_range(1,100) &&
+					hit.owner_type == "wild"
+				) &&
+				(hit.variant != "boss")
+			)
+			if (success):
 				capture_creature(id, hit.get_capture_data())
 			else:
 				print("Capture Failed\n", hit.variant, " slime was aggro'd")

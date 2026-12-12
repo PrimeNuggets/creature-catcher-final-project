@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://ckb04jayn0get" path="res://Scenes/sand_level.tscn" id="8_imf3m"]
 [ext_resource type="PackedScene" uid="uid://bifhh4wgorq7x" path="res://Scenes/rocklevel.tscn" id="9_d5b04"]
 [ext_resource type="PackedScene" uid="uid://bw2r3ydmx02ae" path="res://Prefabs/boss.tscn" id="10_d5b04"]
+[ext_resource type="AudioStream" uid="uid://p4eft1wqlh2w" path="res://Audio/BGM/spencer_yk-little-slimex27s-adventure-151007.mp3" id="11_01bb0"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3h184"]
 texture = ExtResource("2_tf07c")
@@ -195,5 +196,15 @@ visible = false
 position = Vector2(592, 293)
 
 [node name="SpawnBoss" type="Timer" parent="." unique_id=2097476993]
-wait_time = 120.0
+wait_time = 60.0
 one_shot = true
+
+[node name="AudioListener2D" type="AudioListener2D" parent="." unique_id=517975]
+
+[node name="MusicPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1656225333]
+stream = ExtResource("11_01bb0")
+volume_db = 10.0
+autoplay = true
+parameters/looping = true
+
+[connection signal="timeout" from="SpawnBoss" to="." method="_on_spawn_boss_timeout"]
