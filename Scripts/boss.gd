@@ -21,6 +21,10 @@ var previous_state: States = States.IDLE
 func _ready() -> void:
 	pass # Replace with function body.
 
+func change_state(state: States):
+	previous_state = current_state
+	current_state = state
+
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
