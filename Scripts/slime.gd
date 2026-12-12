@@ -51,11 +51,20 @@ func _ready() -> void:
 		variant = "red"
 	elif (sprite.texture.resource_path == "res://Graphics/Slime3.png"):
 		variant = "blue"
+		
+	if is_tamed():
+		print("Summoned ", variant, " slime")
+		print("Owner ID: ", owner_peer_id)
+		print("Creature ID: ", unique_id)
+		print("Current HP: ", currentHP)
 	currentHP = int(stats.hp)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(delta: float) -> void:
+	if is_tamed():
+		return
+	
 	attack_time_left = maxf(attack_time_left - delta, 0.0)
 	
 	match current_state:
@@ -158,6 +167,7 @@ func get_capture_data():
 		"variant": variant,
 		"shiny": shiny,
 		"summoned": false,
+		"texture_path": sprite.texture.resource_path
 	}
 
 func is_tamed() -> bool:
