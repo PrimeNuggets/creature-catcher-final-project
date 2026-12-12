@@ -292,11 +292,6 @@ func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 		change_state(States.IDLE)
 		
 func summon_slime() -> void:
-	if Input.is_key_pressed(KEY_1):
-		print("1 key detected")
-		print("Player node: ", name)
-		print("Player ID: ", multiplayer.get_unique_id())
-	
 	if name.to_int() != multiplayer.get_unique_id():
 		return
 	

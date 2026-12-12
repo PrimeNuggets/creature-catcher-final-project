@@ -52,61 +52,81 @@ func spawn_initial_slimes() -> void:
 		})
 
 func summon_slime(peer_id: int, slot: int) -> void:
+	if not multiplayer.is_server():
+		return
+
 	var party = PartyManager.get_party(peer_id)
-	
+
 	if slot < 0 or slot >= party.size():
 		return
-	
+
 	var creature: Dictionary = party[slot]
-	
+	if creature.get("recovering", false):
+		print("Slime ", creature.unique_id, " is still recovering!")
+		return
+
+	# Prevent duplicate summons.
 	for slime in slimes.get_children():
 		if slime.owner_peer_id == peer_id and slime.unique_id == creature.unique_id:
+			print("Slime ", creature.unique_id, " is already summoned!")
 			return
-		
-		var player_node := get_node_or_null("../Players/" + str(peer_id))
-		if player_node == null or player_node.currentHP <= 0:
+
+	var player_node := get_node_or_null("../Players/" + str(peer_id))
+	if player_node == null or player_node.currentHP <= 0:
+		return
+
+	var player_body := player_node.get_node("CharacterBody2D") as CharacterBody2D
+
+	var spawn_offsets := [
+		Vector2(-40, 0),
+		Vector2(40, 0),
+		Vector2(0, -40),
+		Vector2(0, 40)
+	]
+
+	var spawn_pos := slimes.to_local(player_body.global_position)
+	spawn_pos += spawn_offsets[slot]
+
+	print("Player position: ", player_body.global_position)
+	print("Slime position: ", slimes.to_global(spawn_pos))
+
+	var texture_index: int
+
+	match creature.variant:
+		"red":
+			texture_index = 0
+		"blue":
+			texture_index = 1
+		_:
 			return
+
+	var summoned_slime := spawn({
+		"position": spawn_pos,
+		"texture_index": texture_index,
+		"unique_id": creature.unique_id,
+		"base_stats": creature.base_stats,
+		"hp": creature.base_stats.hp,
+		"shiny": creature.shiny,
+		"owner_type": "tamed",
+		"owner_peer_id": peer_id,
+		"follow_offset": spawn_offsets[slot]
+	})
+
+	if summoned_slime != null:
+		summoned_slime.set("owner_body", player_body)
 		
-		var player_body := player_node.get_node("CharacterBody2D") as CharacterBody2D
+		var stored_slime := PartyManager.find_creature(peer_id, creature.unique_id)
 		
-		var spawn_offsets:= [
-			Vector2 (-40, 0),
-			Vector2 (40, 0),
-			Vector2 (0, -40),
-			Vector2 (0, 40)
-		]
-		
-		var spawn_pos := slimes.to_local(player_body.global_position)
-		spawn_pos += spawn_offsets[slot]
-		
-		print("Player position: ", player_body.global_position)
-		print("Slime position: ", slimes.to_global(spawn_pos))
-		
-		var texture_index: int
-		
-		match creature.variant:
-			"red":
-				texture_index = 0
-			"blue":
-				texture_index = 1
-			_:
-				return
-				
-		var summoned_slime := spawn({
-			"position": spawn_pos,
-			"texture_index": texture_index,
-			"unique_id": creature.unique_id,
-			"base_stats": creature.base_stats,
-			"hp": creature.hp,
-			"shiny": creature.shiny,
-			"owner_type": "tamed",
-			"owner_peer_id": peer_id
-		})
-		
-		if summoned_slime != null:
-			print("Successfully summoned ", creature.variant, " slime!")
-		else:
-			print("Failed to spawn... skill issue.")
+		if not stored_slime.is_empty():
+			stored_slime.summoned = true
+			PartyManager.notify_party_updated(peer_id)
+
+		for companion in get_tree().get_nodes_in_group("companions"):
+			print("Owner: ", companion.owner_peer_id,
+				" | ID: ", companion.unique_id,
+				" | Type: ", companion.owner_type)
+	else:
+		print("Failed to spawn... skill issue.")
 
 #Initial Spawning
 func _create_slime(data: Variant) -> Node:
@@ -156,6 +176,7 @@ func _create_slime(data: Variant) -> Node:
 	slime.unique_id = int(data.get("unique_id", 0))
 	slime.owner_type = str(data.get("owner_type", "wild"))
 	slime.owner_peer_id = int(data.get("owner_peer_id", 0))
+	slime.follow_offset = data.get("follow_offset", Vector2.ZERO)
 	
 	var hurtbox := CollisionShape2D.new()
 	hurtbox.shape = circle
