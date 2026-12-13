@@ -32,7 +32,7 @@ var previous_state: States = States.IDLE
 
 @export var currentHP: float = 0
 
-@export var catch_rate: int = 6 #% at full hp
+@export var catch_rate: int = 50 #% at full hp
 
 var chase_target: Node2D
 @export var attack_range: float = 20.0
@@ -51,7 +51,7 @@ var idle_time_left: float
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	set_physics_process(multiplayer.is_server())
+	set_physics_process(multiplayer.is_server() && !(variant == "boss" && !visible))
 	currentHP = int(stats.hp)
 	idle_time_left = randf_range(0.5, 1.5)
 	if (sprite.texture.resource_path == "res://Graphics/Slime2.png"):

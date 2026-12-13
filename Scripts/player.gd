@@ -65,13 +65,6 @@ func _ready() -> void:
 func update_player_hp() -> void:
 	if currentHP == 0:
 		change_state(States.DEAD)
-		body.velocity = Vector2.ZERO
-		body.collision_layer = 0
-		body.collision_mask = 0
-		slash_check_pending = false
-		slash_fx.hide()
-		$"CharacterBody2D/RespawnText".show()
-		sprite.hide()
 	elif current_state == States.DEAD:
 		body.collision_layer = normal_collision_layer
 		body.collision_mask = normal_collision_mask
@@ -136,14 +129,6 @@ func _process(delta: float) -> void:
 				change_state(States.ATTACK)
 			elif (!moving):
 				change_state(States.IDLE)
-		States.ATTACK:
-			$CharacterBody2D.velocity.x = 0
-			$CharacterBody2D.velocity.y = 0
-			attack()
-		States.CATCH:
-			$CharacterBody2D.velocity.x = 0
-			$CharacterBody2D.velocity.y = 0
-			catch()
 
 func _enter_tree() -> void:
 	$InputSynchronizer.set_multiplayer_authority(name.to_int())
@@ -242,10 +227,15 @@ func take_damage(amount: int) -> void:
 	print("Player ", name, " has respawned")
 
 func catch():
-	if (sprite.animation == "right"): $CharacterBody2D/Node2D.rotation = 90.0
-	elif (sprite.animation == "left"): $CharacterBody2D/Node2D.rotation = -45.0 #270 was weird
-	if (sprite.animation == "up"): $CharacterBody2D/Node2D.rotation = 0.0
-	elif (sprite.animation == "down"): $CharacterBody2D/Node2D.rotation = 135.0
+	if currentHP <= 0:
+		return
+	var catch_pivot = $CharacterBody2D/Node2D
+	var catch_ray = $CharacterBody2D/Node2D/CatchCast
+	catch_pivot.rotation = attack_direction.angle() + PI / 2.0
+	catch_ray.rotation = 0.0
+	catch_ray.target_position = Vector2(0, -48)
+	catch_ray.force_raycast_update()
+	
 	$CharacterBody2D/AnimationPlayer.play("catch")
 	var id = name.to_int()
 	party = PartyManager.get_party(id)
@@ -255,15 +245,14 @@ func catch():
 			var partyOriginSize = party.size()
 			
 			#Chance calc here; aggro on fail
-			var targetHPercent: float = float(hit.currentHP) / float(hit.stats.hp)
-			targetHPercent *= 100
+			var targetHPercent: float = clampf(float(hit.currentHP) / float(hit.stats.hp), 0.0, 1.0)
+			var catch_chance := lerpf(hit.catch_rate, 85.0, 1.0 - targetHPercent)
 			#3% chance @ full hp to capture
 			var success = (
-				(
-					maxf(100 - targetHPercent, float(hit.catch_rate)) >= randf_range(1,100) &&
-					hit.owner_type == "wild"
-				) &&
-				(hit.variant != "boss")
+				hit.owner_type == "wild" &&
+				hit.variant != "boss" && 
+				hit.currentHP > 0 &&
+				randf() < catch_chance / 100.0
 			)
 			if (success):
 				capture_creature(id, hit.get_capture_data())
@@ -285,7 +274,24 @@ func request_catch() -> void:
 func change_state(state: States):
 	previous_state = current_state
 	current_state = state
+	on_change_state()
 
+func on_change_state() -> void:
+	match(current_state):
+		States.ATTACK:
+			body.velocity = Vector2.ZERO
+			attack()
+		States.CATCH:
+			body.velocity = Vector2.ZERO
+			catch()
+		States.DEAD:
+			body.velocity = Vector2.ZERO
+			body.collision_layer = 0
+			body.collision_mask = 0
+			slash_check_pending = false
+			slash_fx.hide()
+			$"CharacterBody2D/RespawnText".show()
+			sprite.hide()
 
 func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 	if (anim_name == "catch"):

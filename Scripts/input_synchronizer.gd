@@ -7,7 +7,7 @@ extends MultiplayerSynchronizer
 
 func _ready():
 	# Only process for the local player
-	pass#set_process(get_multiplayer_authority() == multiplayer.get_unique_id())
+	set_process(is_multiplayer_authority())
 
 @rpc("call_local")
 func attack():

@@ -231,6 +231,15 @@ properties/13/replication_mode = 1
 properties/14/path = NodePath("CharacterBody2D/RespawnText:visible")
 properties/14/spawn = true
 properties/14/replication_mode = 1
+properties/15/path = NodePath("CharacterBody2D/Node2D/CatchCast:visible")
+properties/15/spawn = true
+properties/15/replication_mode = 1
+properties/16/path = NodePath("CharacterBody2D/Node2D/CatchCast:rotation")
+properties/16/spawn = true
+properties/16/replication_mode = 1
+properties/17/path = NodePath("CharacterBody2D/Node2D:rotation")
+properties/17/spawn = true
+properties/17/replication_mode = 1
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_2nftw"]
 properties/0/path = NodePath("InputSynchronizer:direction")
@@ -277,7 +286,7 @@ collide_with_bodies = false
 [node name="CatchCast" type="RayCast2D" parent="CharacterBody2D/Node2D" unique_id=766966547]
 visible = false
 rotation = 5.35467
-target_position = Vector2(3.7591794e-06, 43)
+target_position = Vector2(-0.4583168, 47.799477)
 collision_mask = 2
 collide_with_areas = true
 

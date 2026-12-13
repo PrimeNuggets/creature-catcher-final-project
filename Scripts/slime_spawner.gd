@@ -147,13 +147,14 @@ func _create_slime(data: Variant) -> Node:
 			slime.stats.hp = 5
 			slime.stats.attack = 4
 			slime.stats.speed = 4
-			slime.catch_rate = 12
+			slime.catch_rate = 70
 		1:
 			slime.variant = "blue"
 			if (slime.shiny): slimeSprite.texture = load("res://Graphics/Slime3_shiny.png")
 	if (slime.shiny):
-		slime.stats.attack *= 2
-		slime.stats.speed += 5
+		slime.stats.attack *= 1.5 #Nerfed from 2x
+		slime.stats.speed += 3 #Nerfed from +5
+		slime.catch_rate /= 2
 	slime.add_child(slimeSprite)
 	
 	slime.collision_layer = 0
