@@ -104,12 +104,15 @@ func declare_winner(player_id: int) -> void:
 	if not multiplayer.is_server() or game_won:
 		return
 	
-	var winner := get_node_or_null("Players/" + str(player_id))
+	var winner_number: int
 	
-	if winner == null:
-		return
+	if player_id == 1:
+		winner_number = 1
+	else:
+		winner_number = 2
 	
-	var winner_number: int = winner.player_number
+	print("Winning peer ID: ", player_id)
+	print("Winning player: ", winner_number)
 	
 	if WindowControls.single_player:
 		show_victory(winner_number)

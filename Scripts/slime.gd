@@ -56,6 +56,13 @@ var attack_time_left: float = 0.0
 
 @onready var sprite: Sprite2D = $Sprite2D
 
+@onready var world_border := get_tree().get_first_node_in_group("game_level").get_node("World_Border")
+
+@onready var top_wall: CollisionShape2D = world_border.get_node("TopWall")
+@onready var bottom_wall: CollisionShape2D = world_border.get_node("BottomWall")
+@onready var left_wall: CollisionShape2D = world_border.get_node("LeftWall")
+@onready var right_wall: CollisionShape2D = world_border.get_node("RightWall")
+
 var health_bar: ProgressBar
 var health_timer: Timer
 
@@ -168,13 +175,19 @@ func pick_wander_target() -> Vector2:
 	
 func keep_on_screen(destination: Vector2) -> Vector2:
 	var slimes := get_parent() as Node2D
-	var screen_to_local := slimes.get_global_transform_with_canvas().affine_inverse()
-	var bounds := screen_to_local * get_viewport_rect()
 	var half_size := sprite.get_rect().size / 2.0
 	
+	var left := left_wall.global_position.x + left_wall.shape.get_rect().size.x / 2.0
+	var right := right_wall.global_position.x - right_wall.shape.get_rect().size.x / 2.0
+	var top := top_wall.global_position.y + top_wall.shape.get_rect().size.y / 2.0
+	var bottom := bottom_wall.global_position.y - bottom_wall.shape.get_rect().size.y / 2.0
+
+	var minimum := slimes.to_local(Vector2(left, top))
+	var maximum := slimes.to_local(Vector2(right, bottom))
+	
 	return destination.clamp(
-		bounds.position + half_size,
-		bounds.end - half_size
+		minimum + half_size,
+		maximum - half_size
 	)
 
 func take_damage(amount: int, attacker: Node2D) -> void:
@@ -377,8 +390,10 @@ func determine_winner(attacker: Node2D) -> void:
 	
 	if attacker is CharacterBody2D:
 		winner_id = attacker.get_parent().name.to_int()	
+		print("Boss defeated by player: ", winner_id)
 	elif attacker.is_in_group("companions"):
 		winner_id = attacker.owner_peer_id
+		print("Boss defeated by slime belonging to: ", winner_id)
 	else:
 		return
 	

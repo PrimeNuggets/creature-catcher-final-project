@@ -183,11 +183,11 @@ shape = SubResource("RectangleShape2D_ty0te")
 position = Vector2(582.5, 664)
 shape = SubResource("RectangleShape2D_ty0te")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World_Border" unique_id=871788335]
+[node name="LeftWall" type="CollisionShape2D" parent="World_Border" unique_id=871788335]
 position = Vector2(-1165, 329)
 shape = SubResource("RectangleShape2D_w4mfu")
 
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="World_Border" unique_id=1268587931]
+[node name="RightWall" type="CollisionShape2D" parent="World_Border" unique_id=1268587931]
 position = Vector2(2317, 329)
 shape = SubResource("RectangleShape2D_w4mfu")
 
