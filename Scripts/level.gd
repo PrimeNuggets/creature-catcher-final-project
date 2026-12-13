@@ -34,6 +34,7 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+	if (!multiplayer.is_server()): return
 	if (WindowControls.spawn_boss):
 		if (!boss_fight_starting):
 			$SpawnBoss.start()
@@ -71,6 +72,10 @@ func del_player(id: int):
 
 func _on_spawn_boss_timeout() -> void:
 	if (!WindowControls.spawn_boss): return
+	start_boss_fight.rpc()
+
+@rpc("authority", "call_local", "reliable")
+func start_boss_fight() -> void:
 	$Boss.show()
 	$MusicPlayer2D.stream = music.boss
 	$MusicPlayer2D.play()

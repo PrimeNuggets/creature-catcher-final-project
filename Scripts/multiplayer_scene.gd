@@ -37,7 +37,9 @@ func _ready() -> void:
 #occurs every tick
 func _process(delta: float) -> void:
 	if ($VBoxContainer/Back.button_pressed):
-		get_tree().change_scene_to_file("res://Scenes/intro.tscn")
+		set_process(false)
+		WindowControls.return_to_menu.call_deferred()
+		return
 	if (port_valid()):
 		$VBoxContainer/Port.text = "Current Port: " + str(port)
 	$VBoxContainer/HBoxContainer/CopyIP.visible = host
