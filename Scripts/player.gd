@@ -22,11 +22,16 @@ var vFacing: int
 @export var player: int
 @export var player_number: int
 
-var currentHP: int = 0:
+@export var currentHP: int = 0:
 	set(value):
+		var previousHP := currentHP
 		currentHP = value
+		
 		if is_node_ready():
 			update_player_hp()
+			
+			if currentHP < previousHP and currentHP > 0:
+				show_health_bar()
 
 const slashDistance := 20.0
 const slashDuration := 0.15
@@ -48,6 +53,9 @@ var slash_check_pending := false
 
 var player_spawnpoint: Vector2
 
+@onready var health_bar: ProgressBar = $CharacterBody2D/HealthBar
+@onready var health_timer: Timer = $CharacterBody2D/HealthBar/HideTimer
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	if multiplayer.is_server():
@@ -61,16 +69,29 @@ func _ready() -> void:
 		$CharacterBody2D/Camera2D.make_current()
 	else:
 		$CharacterBody2D/Camera2D.enabled = false
+	
+	health_bar.max_value = stats["hp"]
+	health_bar.value = currentHP
+	health_bar.hide()
+	health_timer.timeout.connect(health_bar.hide)
 
 func update_player_hp() -> void:
 	if currentHP == 0:
 		change_state(States.DEAD)
+		health_bar.hide()
+		health_timer.stop()
 	elif current_state == States.DEAD:
 		body.collision_layer = normal_collision_layer
 		body.collision_mask = normal_collision_mask
 		$"CharacterBody2D/RespawnText".hide()
 		sprite.show()
 		change_state(States.IDLE)
+		
+func show_health_bar() -> void:
+	health_bar.max_value = stats["hp"]
+	health_bar.value = currentHP
+	health_bar.show()
+	health_timer.start()
 		
 @rpc("authority", "call_local", "reliable")
 func return_to_spawn(spawn_position: Vector2) -> void:

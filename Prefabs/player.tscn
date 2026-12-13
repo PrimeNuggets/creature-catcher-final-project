@@ -185,6 +185,15 @@ _data = {
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2nftw"]
 size = Vector2(30, 30)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_juxdh"]
+bg_color = Color(0.16078432, 0.16078432, 0.16078432, 1)
+border_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4qbli"]
+bg_color = Color(0.2, 0.9019608, 0.2, 1)
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_knrd4"]
 properties/0/path = NodePath(".:stats")
 properties/0/spawn = true
@@ -213,33 +222,33 @@ properties/7/replication_mode = 1
 properties/8/path = NodePath("CharacterBody2D/AnimatedSprite2D:animation")
 properties/8/spawn = true
 properties/8/replication_mode = 1
-properties/9/path = NodePath(".:party")
+properties/9/path = NodePath(".:position")
 properties/9/spawn = true
-properties/9/replication_mode = 1
-properties/10/path = NodePath(".:position")
+properties/9/replication_mode = 0
+properties/10/path = NodePath(".:rotation")
 properties/10/spawn = true
 properties/10/replication_mode = 0
-properties/11/path = NodePath(".:rotation")
+properties/11/path = NodePath("CharacterBody2D:visible")
 properties/11/spawn = true
-properties/11/replication_mode = 0
-properties/12/path = NodePath("CharacterBody2D:visible")
+properties/11/replication_mode = 1
+properties/12/path = NodePath("CharacterBody2D/RespawnText:text")
 properties/12/spawn = true
 properties/12/replication_mode = 1
-properties/13/path = NodePath("CharacterBody2D/RespawnText:text")
+properties/13/path = NodePath("CharacterBody2D/RespawnText:visible")
 properties/13/spawn = true
 properties/13/replication_mode = 1
-properties/14/path = NodePath("CharacterBody2D/RespawnText:visible")
+properties/14/path = NodePath("CharacterBody2D/Node2D/CatchCast:visible")
 properties/14/spawn = true
 properties/14/replication_mode = 1
-properties/15/path = NodePath("CharacterBody2D/Node2D/CatchCast:visible")
+properties/15/path = NodePath("CharacterBody2D/Node2D/CatchCast:rotation")
 properties/15/spawn = true
 properties/15/replication_mode = 1
-properties/16/path = NodePath("CharacterBody2D/Node2D/CatchCast:rotation")
+properties/16/path = NodePath("CharacterBody2D/Node2D:rotation")
 properties/16/spawn = true
 properties/16/replication_mode = 1
-properties/17/path = NodePath("CharacterBody2D/Node2D:rotation")
+properties/17/path = NodePath(".:currentHP")
 properties/17/spawn = true
-properties/17/replication_mode = 1
+properties/17/replication_mode = 2
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_2nftw"]
 properties/0/path = NodePath("InputSynchronizer:direction")
@@ -321,6 +330,34 @@ grow_horizontal = 2
 grow_vertical = 2
 text = "Respawning in 10s"
 horizontal_alignment = 1
+
+[node name="HealthBar" type="ProgressBar" parent="CharacterBody2D" unique_id=988459764]
+z_index = 10
+custom_minimum_size = Vector2(32, 4)
+offset_left = -16.0
+offset_top = -24.0
+offset_right = 16.0
+offset_bottom = -20.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_juxdh")
+theme_override_styles/fill = SubResource("StyleBoxFlat_4qbli")
+value = 75.0
+show_percentage = false
+
+[node name="HideTimer" type="Timer" parent="CharacterBody2D/HealthBar" unique_id=1415776013]
+wait_time = 2.0
+one_shot = true
+
+[node name="Border" type="ColorRect" parent="CharacterBody2D/HealthBar" unique_id=1999778409]
+show_behind_parent = true
+custom_minimum_size = Vector2(34, 4)
+layout_mode = 0
+offset_left = -1.0
+offset_top = -1.0
+offset_right = 33.0
+offset_bottom = 5.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=884170600]
 replication_config = SubResource("SceneReplicationConfig_knrd4")

@@ -30,7 +30,17 @@ enum States {
 @export var current_state: States = States.IDLE
 var previous_state: States = States.IDLE
 
-@export var currentHP: float = 0
+@export var currentHP: float = 0:
+	set(value):
+		var previousHP := currentHP
+		currentHP = value
+		
+		if is_node_ready():
+			if currentHP <= 0:
+				health_bar.hide()
+				health_timer.stop()
+			elif currentHP < previousHP:
+				show_health_bar()
 
 @export var catch_rate: int = 50 #% at full hp
 
@@ -46,11 +56,15 @@ var attack_time_left: float = 0.0
 
 @onready var sprite: Sprite2D = $Sprite2D
 
+var health_bar: ProgressBar
+var health_timer: Timer
+
 var target: Vector2
 var idle_time_left: float
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	health_bar_create()
 	set_physics_process(multiplayer.is_server() && !(variant == "boss" && !visible))
 	currentHP = int(stats.hp)
 	idle_time_left = randf_range(0.5, 1.5)
@@ -279,3 +293,53 @@ func companion_combat(delta: float) -> void:
 	if attack_time_left <= 0.0:
 		attack_time_left = attack_cooldown
 		chase_target.call("take_damage", int(stats["attack"]), self)
+	
+func health_bar_create() -> void:
+	health_bar = ProgressBar.new()
+	health_bar.name = "HealthBar"
+	health_bar.show_percentage = false
+	health_bar.min_value = 0
+	health_bar.max_value = stats.hp
+	health_bar.value = currentHP
+	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	health_bar.z_index = 10
+	
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color("#292929")
+	health_bar.add_theme_stylebox_override("background", background)
+	
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("#33E633")
+	health_bar.add_theme_stylebox_override("fill", fill)
+	
+	health_bar.custom_minimum_size = Vector2(24, 4)
+	health_bar.size = Vector2(24, 4)
+	health_bar.position = Vector2(-12, -18)
+	
+	add_child(health_bar)
+	
+	var border := ColorRect.new()
+	border.name = "Border"
+	border.size = Vector2(26, 6)
+	border.position = Vector2(-1, -1)
+	border.show_behind_parent = true
+	border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	
+	health_bar.add_child(border)
+	
+	health_timer = Timer.new()
+	health_timer.name = "HideTimer"
+	health_timer.wait_time = 2.0
+	health_timer.one_shot = true
+
+	health_bar.add_child(health_timer)
+	health_timer.timeout.connect(health_bar.hide)
+	
+	health_bar.hide()
+
+func show_health_bar() -> void:
+	health_bar.max_value = stats.hp
+	health_bar.value = currentHP
+	health_bar.show()
+	health_timer.start()
+	
