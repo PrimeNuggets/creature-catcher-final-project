@@ -72,4 +72,5 @@ func del_player(id: int):
 func _on_spawn_boss_timeout() -> void:
 	if (!WindowControls.spawn_boss): return
 	$Boss.show()
-	$MusicPlayer2D.play("res://Audio/BGM/john_evil-evil-boss-theme-431859.mp3")
+	$MusicPlayer2D.stream = music.boss
+	$MusicPlayer2D.play()
