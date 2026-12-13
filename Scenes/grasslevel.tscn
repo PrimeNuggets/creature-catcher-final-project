@@ -145,7 +145,7 @@ size = Vector2(3508.5, 30)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w4mfu"]
 size = Vector2(44.5, 662)
 
-[node name="Grass" type="Node2D" unique_id=492564415]
+[node name="Grass" type="Node2D" unique_id=492564415 groups=["game_level"]]
 script = ExtResource("1_qiyyc")
 
 [node name="Background" type="TileMapLayer" parent="." unique_id=1786658866]
@@ -207,5 +207,21 @@ volume_db = 10.0
 autoplay = true
 max_distance = 4096.0
 parameters/looping = true
+
+[node name="VictoryUI" type="CanvasLayer" parent="." unique_id=978513883]
+layer = 10
+
+[node name="VictoryText" type="Label" parent="VictoryUI" unique_id=1331301121]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.84313726, 0.65882355, 0.18431373, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 48
+text = "Player 1 Wins!"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [connection signal="timeout" from="SpawnBoss" to="." method="_on_spawn_boss_timeout"]
