@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://d3ut4ohr3hxet" path="res://Scripts/slime.gd" id="1_r8bj5"]
 [ext_resource type="Texture2D" uid="uid://b7efl0wyum8ae" path="res://Graphics/Slime_Boss.png" id="2_fj87s"]
+[ext_resource type="AudioStream" uid="uid://df3h4sgs2dcu6" path="res://Audio/SFX/universfield-slime-impact-352473.mp3" id="3_obrrb"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_fj87s"]
 radius = 8.0
@@ -51,6 +52,10 @@ texture = ExtResource("2_fj87s")
 position = Vector2(0, 1)
 shape = SubResource("CapsuleShape2D_fj87s")
 disabled = true
+
+[node name="HurtSFX" type="AudioStreamPlayer2D" parent="." unique_id=2115925175]
+stream = ExtResource("3_obrrb")
+volume_db = 10.0
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1234632135]
 replication_config = SubResource("SceneReplicationConfig_fj87s")

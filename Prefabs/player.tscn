@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://dn7eik0noxxgo" path="res://Scripts/input_synchronizer.gd" id="3_y5hcb"]
 [ext_resource type="AudioStream" uid="uid://cwdxj1lu37dcu" path="res://Audio/SFX/daviddumaisaudio-sword-slash-and-swing-185432.mp3" id="4_juxdh"]
 [ext_resource type="Texture2D" uid="uid://778cowrwyxdr" path="res://Graphics/ALBW_Net_Icon.webp" id="4_knrd4"]
+[ext_resource type="Script" uid="uid://q55agf4s8grd" path="res://Prefabs/boss_countdown_label.gd" id="5_2xbkd"]
 [ext_resource type="AudioStream" uid="uid://11qcaqt50a8p" path="res://Audio/SFX/freesound_community-grunt2-85989.mp3" id="6_08u7w"]
 [ext_resource type="Script" uid="uid://uae3qdydux3o" path="res://Scripts/inventory_ui.gd" id="6_hck1p"]
 [ext_resource type="AudioStream" uid="uid://chf1117e1ah6l" path="res://Audio/SFX/freesound_community-long-medium-swish-44324.mp3" id="7_kgmex"]
@@ -319,6 +320,26 @@ limit_bottom = 647
 drag_horizontal_enabled = true
 drag_vertical_enabled = true
 
+[node name="BossTimer" type="CanvasLayer" parent="CharacterBody2D/Camera2D" unique_id=1239562265]
+
+[node name="Label" type="Label" parent="CharacterBody2D/Camera2D/BossTimer" unique_id=734894396]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -573.0
+offset_top = -328.0
+offset_right = 579.0
+offset_bottom = -260.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Boss in _"
+horizontal_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 40
+script = ExtResource("5_2xbkd")
+
 [node name="RespawnText" type="Label" parent="CharacterBody2D" unique_id=1866790354]
 z_index = 1
 anchors_preset = 8
@@ -365,7 +386,7 @@ color = Color(0, 0, 0, 1)
 
 [node name="AttackSFX" type="AudioStreamPlayer2D" parent="CharacterBody2D" unique_id=2131491448]
 stream = ExtResource("4_juxdh")
-volume_db = 20.0
+volume_db = 5.0
 
 [node name="HurtSFX" type="AudioStreamPlayer2D" parent="CharacterBody2D" unique_id=1401738486]
 stream = ExtResource("6_08u7w")

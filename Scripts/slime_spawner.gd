@@ -183,6 +183,12 @@ func _create_slime(data: Variant) -> Node:
 	hurtbox.shape = circle
 	slime.add_child(hurtbox)
 	
+	var hit_sfx := AudioStreamPlayer2D.new()
+	hit_sfx.name = "HurtSFX"
+	hit_sfx.stream = preload("res://Audio/SFX/universfield-slime-impact-352473.mp3")
+	hit_sfx.volume_db = 5.0
+	slime.add_child(hit_sfx)
+	
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "MovementSynchro"
 	

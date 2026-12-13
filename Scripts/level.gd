@@ -6,6 +6,8 @@ var player_ids: Dictionary = {}
 var next_player_id: int = 1
 
 var boss_fight_starting: bool = false
+var boss_seconds_left: int = -1
+var last_boss_seconds: int = -1
 
 var music = {
 	"boss": load("res://Audio/BGM/john_evil-evil-boss-theme-431859.mp3"),
@@ -44,6 +46,16 @@ func _process(delta: float) -> void:
 		if (!boss_fight_starting):
 			$SpawnBoss.start()
 			boss_fight_starting = true
+	if (!$SpawnBoss.is_stopped()):
+		var seconds := ceili($SpawnBoss.time_left)
+		
+		if (seconds != last_boss_seconds):
+			last_boss_seconds = seconds
+			update_boss_countdown.rpc(seconds)
+
+@rpc("authority", "call_local", "reliable")
+func update_boss_countdown(seconds: int):
+	boss_seconds_left = seconds
 	
 func register_player(peer_id: int) -> int:
 	player_ids[peer_id] = next_player_id
@@ -81,6 +93,7 @@ func _on_spawn_boss_timeout() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func start_boss_fight() -> void:
+	boss_seconds_left = 0
 	$Boss.show()
 	$Boss/CollisionShape2D.set_deferred("disabled", false)
 	$Boss.set_physics_process(multiplayer.is_server())
