@@ -12,7 +12,9 @@ alignment = 1
 
 [node name="Title" type="Label" parent="VBoxContainer" unique_id=466859570]
 layout_mode = 2
-text = "Game Title"
+theme_override_colors/font_color = Color(0.27450982, 0.7529412, 0.4117647, 1)
+theme_override_font_sizes/font_size = 30
+text = "Slime Skirmish"
 horizontal_alignment = 1
 
 [node name="Space" type="Label" parent="VBoxContainer" unique_id=520280318]
