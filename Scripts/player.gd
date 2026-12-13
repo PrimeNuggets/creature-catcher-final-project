@@ -74,6 +74,7 @@ func _ready() -> void:
 	health_bar.value = currentHP
 	health_bar.hide()
 	health_timer.timeout.connect(health_bar.hide)
+	$CharacterBody2D/Camera2D/BossTimer.visible = (player == multiplayer.get_unique_id())
 
 func update_player_hp() -> void:
 	if currentHP == 0:
