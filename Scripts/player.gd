@@ -209,6 +209,7 @@ func receive_slash(direction: Vector2) -> void:
 	show_slash(direction)
 	
 func show_slash(direction: Vector2) -> void:
+	$CharacterBody2D/AttackSFX.play()
 	slash_fx.position = direction * slashDistance
 	slash_fx.rotation = direction.angle()
 	slash_fx.show()
@@ -231,6 +232,7 @@ func take_damage(amount: int) -> void:
 	currentHP = maxi(currentHP - amount, 0)
 	print("Player ", name, " took ", amount, " damage. HP: ", currentHP)
 	
+	play_sfx.rpc("hurt")
 	if currentHP > 0:
 		return
 	
@@ -250,6 +252,7 @@ func take_damage(amount: int) -> void:
 func catch():
 	if currentHP <= 0:
 		return
+	play_sfx.rpc("catch")
 	var catch_pivot = $CharacterBody2D/Node2D
 	var catch_ray = $CharacterBody2D/Node2D/CatchCast
 	catch_pivot.rotation = attack_direction.angle() + PI / 2.0
@@ -282,8 +285,19 @@ func catch():
 				hit.start_chasing($CharacterBody2D)
 			if (partyOriginSize < party.size()): hit.queue_free()
 
+@rpc("authority", "call_local", "reliable")
+func play_sfx(snd: String):
+	match(snd):
+		"catch":
+			$CharacterBody2D/CatchSFX.play()
+		"hurt":
+			$CharacterBody2D/HurtSFX.play()
+		"success":
+			$CharacterBody2D/SuccessSFX.play()
+
 func capture_creature(id: int, creature: Dictionary):
 	if PartyManager.add_creature(id, creature):
+		play_sfx.rpc("success")
 		print("Capture Success\n", "Caught a ", creature.variant, " slime")
 		party = PartyManager.get_party(id)
 

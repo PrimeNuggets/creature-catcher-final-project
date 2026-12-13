@@ -205,6 +205,7 @@ one_shot = true
 stream = ExtResource("11_01bb0")
 volume_db = 10.0
 autoplay = true
+max_distance = 4096.0
 parameters/looping = true
 
 [connection signal="timeout" from="SpawnBoss" to="." method="_on_spawn_boss_timeout"]

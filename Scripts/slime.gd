@@ -186,11 +186,6 @@ func take_damage(amount: int, attacker: Node2D) -> void:
 	
 	if currentHP == 0:
 		change_slime_state(States.DEAD)
-		
-		if is_tamed():
-			PartyManager.recover_creature(owner_peer_id, unique_id)
-		
-		queue_free()
 		return
 	
 	if not is_tamed() and attacker is CharacterBody2D:
@@ -210,6 +205,21 @@ func stop_chasing() -> void:
 func change_slime_state(new_state: States) -> void:
 	previous_state = current_state
 	current_state = new_state
+	on_state_change()
+
+func on_state_change() -> void:
+	match(current_state):
+		States.DEAD:
+			if is_tamed():
+				PartyManager.recover_creature(owner_peer_id, unique_id)
+			if (variant == "boss"):
+				remove.rpc()
+			else: queue_free()
+			return
+
+@rpc("authority", "call_local", "reliable")
+func remove():
+	queue_free()
 
 func get_capture_data():
 	return {

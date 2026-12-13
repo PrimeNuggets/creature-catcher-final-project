@@ -4,8 +4,12 @@
 [ext_resource type="Texture2D" uid="uid://rik0hmkl2s2h" path="res://Graphics/trainer_BUGCATCHER.png" id="2_y5hcb"]
 [ext_resource type="Texture2D" uid="uid://w7sxjmg1d480" path="res://Graphics/SlashFx-1.png" id="3_2nftw"]
 [ext_resource type="Script" uid="uid://dn7eik0noxxgo" path="res://Scripts/input_synchronizer.gd" id="3_y5hcb"]
+[ext_resource type="AudioStream" uid="uid://cwdxj1lu37dcu" path="res://Audio/SFX/daviddumaisaudio-sword-slash-and-swing-185432.mp3" id="4_juxdh"]
 [ext_resource type="Texture2D" uid="uid://778cowrwyxdr" path="res://Graphics/ALBW_Net_Icon.webp" id="4_knrd4"]
+[ext_resource type="AudioStream" uid="uid://11qcaqt50a8p" path="res://Audio/SFX/freesound_community-grunt2-85989.mp3" id="6_08u7w"]
 [ext_resource type="Script" uid="uid://uae3qdydux3o" path="res://Scripts/inventory_ui.gd" id="6_hck1p"]
+[ext_resource type="AudioStream" uid="uid://chf1117e1ah6l" path="res://Audio/SFX/freesound_community-long-medium-swish-44324.mp3" id="7_kgmex"]
+[ext_resource type="AudioStream" uid="uid://di5ykjb3h3rpm" path="res://Audio/SFX/chisper-success-vibraphone-triad-638320.mp3" id="8_kgmex"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wsu2k"]
 atlas = ExtResource("2_y5hcb")
@@ -358,6 +362,22 @@ offset_right = 33.0
 offset_bottom = 5.0
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
+
+[node name="AttackSFX" type="AudioStreamPlayer2D" parent="CharacterBody2D" unique_id=2131491448]
+stream = ExtResource("4_juxdh")
+volume_db = 20.0
+
+[node name="HurtSFX" type="AudioStreamPlayer2D" parent="CharacterBody2D" unique_id=1401738486]
+stream = ExtResource("6_08u7w")
+volume_db = 20.0
+
+[node name="CatchSFX" type="AudioStreamPlayer2D" parent="CharacterBody2D" unique_id=1920843554]
+stream = ExtResource("7_kgmex")
+volume_db = 20.0
+
+[node name="SuccessSFX" type="AudioStreamPlayer2D" parent="CharacterBody2D" unique_id=1988928667]
+stream = ExtResource("8_kgmex")
+volume_db = 20.0
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=884170600]
 replication_config = SubResource("SceneReplicationConfig_knrd4")
