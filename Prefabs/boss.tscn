@@ -26,6 +26,9 @@ properties/4/replication_mode = 1
 properties/5/path = NodePath(".:visible")
 properties/5/spawn = true
 properties/5/replication_mode = 1
+properties/6/path = NodePath("CollisionShape2D:disabled")
+properties/6/spawn = true
+properties/6/replication_mode = 1
 
 [node name="Boss" type="Area2D" unique_id=605209149 groups=["slimes"]]
 scale = Vector2(2, 2)
@@ -47,6 +50,7 @@ texture = ExtResource("2_fj87s")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=200461049]
 position = Vector2(0, 1)
 shape = SubResource("CapsuleShape2D_fj87s")
+disabled = true
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1234632135]
 replication_config = SubResource("SceneReplicationConfig_fj87s")

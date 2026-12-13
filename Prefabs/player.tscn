@@ -286,7 +286,7 @@ collide_with_bodies = false
 [node name="CatchCast" type="RayCast2D" parent="CharacterBody2D/Node2D" unique_id=766966547]
 visible = false
 rotation = 5.35467
-target_position = Vector2(3.7591794e-06, 43)
+target_position = Vector2(-0.4583168, 47.799477)
 collision_mask = 2
 collide_with_areas = true
 

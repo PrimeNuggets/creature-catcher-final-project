@@ -77,5 +77,7 @@ func _on_spawn_boss_timeout() -> void:
 @rpc("authority", "call_local", "reliable")
 func start_boss_fight() -> void:
 	$Boss.show()
+	$Boss/CollisionShape2D.set_deferred("disabled", false)
+	$Boss.set_physics_process(multiplayer.is_server())
 	$MusicPlayer2D.stream = music.boss
 	$MusicPlayer2D.play()
