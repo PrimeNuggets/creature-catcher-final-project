@@ -365,7 +365,7 @@ color = Color(0, 0, 0, 1)
 
 [node name="AttackSFX" type="AudioStreamPlayer2D" parent="CharacterBody2D" unique_id=2131491448]
 stream = ExtResource("4_juxdh")
-volume_db = 20.0
+volume_db = 5.0
 
 [node name="HurtSFX" type="AudioStreamPlayer2D" parent="CharacterBody2D" unique_id=1401738486]
 stream = ExtResource("6_08u7w")

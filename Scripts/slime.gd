@@ -184,6 +184,7 @@ func take_damage(amount: int, attacker: Node2D) -> void:
 	currentHP = maxf(currentHP - amount, 0)
 	print("Slime ", name, " took ", amount, " damage. HP: ", currentHP)
 	
+	play_hit_sfx.rpc()
 	if currentHP == 0:
 		change_slime_state(States.DEAD)
 		return
@@ -201,6 +202,21 @@ func stop_chasing() -> void:
 	chase_target = null
 	idle_time_left = randf_range(0.5, 1.5)
 	change_slime_state(States.IDLE)
+
+@rpc("authority", "call_local", "reliable")
+func play_hit_sfx():
+	var sound = $HurtSFX as AudioStreamPlayer2D
+	var sound_pos = sound.global_position
+	sound.reparent(get_tree().current_scene)
+	sound.global_position = sound_pos
+	sound.finished.connect(sound.queue_free)
+	sound.play()
+	
+	var next_sound = AudioStreamPlayer2D.new()
+	next_sound.name = "HurtSFX"
+	next_sound.stream = sound.stream
+	next_sound.volume_db = sound.volume_db
+	add_child(next_sound)
 
 func change_slime_state(new_state: States) -> void:
 	previous_state = current_state
