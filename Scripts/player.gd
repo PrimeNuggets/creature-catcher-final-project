@@ -255,15 +255,14 @@ func catch():
 			var partyOriginSize = party.size()
 			
 			#Chance calc here; aggro on fail
-			var targetHPercent: float = float(hit.currentHP) / float(hit.stats.hp)
-			targetHPercent *= 100
+			var targetHPercent: float = clampf(float(hit.currentHP) / float(hit.stats.hp), 0.0, 1.0)
+			var catch_chance := lerpf(hit.catch_rate, 85.0, 1.0 - targetHPercent)
 			#3% chance @ full hp to capture
 			var success = (
-				(
-					maxf(100 - targetHPercent, float(hit.catch_rate)) >= randf_range(1,100) &&
-					hit.owner_type == "wild"
-				) &&
-				(hit.variant != "boss")
+				hit.owner_type == "wild" &&
+				hit.variant != "boss" && 
+				hit.currentHP > 0 &&
+				randf() < catch_chance / 100.0
 			)
 			if (success):
 				capture_creature(id, hit.get_capture_data())
