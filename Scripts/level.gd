@@ -11,9 +11,14 @@ var music = {
 	"boss": load("res://Audio/BGM/john_evil-evil-boss-theme-431859.mp3"),
 	"normal": load("res://Audio/BGM/spencer_yk-little-slimex27s-adventure-151007.mp3"),
 }
+
+@onready var win_text: Label = $VictoryUI/VictoryText
+
+var game_won: bool = false
 	
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	win_text.hide()
 	if (!multiplayer.is_server()):
 		return
 
@@ -81,3 +86,25 @@ func start_boss_fight() -> void:
 	$Boss.set_physics_process(multiplayer.is_server())
 	$MusicPlayer2D.stream = music.boss
 	$MusicPlayer2D.play()
+	
+func declare_winner(player_id: int) -> void:
+	if not multiplayer.is_server() or game_won:
+		return
+	
+	var winner := get_node_or_null("Players/" + str(player_id))
+	
+	if winner == null:
+		return
+	
+	var winner_number: int = winner.player_number
+	
+	if WindowControls.single_player:
+		show_victory(winner_number)
+	else:
+		show_victory.rpc(winner_number)
+
+@rpc("authority", "call_local", "reliable")
+func show_victory(player_id: int) -> void:
+	game_won = true
+	win_text.text = "Player " + str(player_id) + " wins!"
+	win_text.show()

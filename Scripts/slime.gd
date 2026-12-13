@@ -185,6 +185,9 @@ func take_damage(amount: int, attacker: Node2D) -> void:
 	print("Slime ", name, " took ", amount, " damage. HP: ", currentHP)
 	
 	if currentHP == 0:
+		if variant == "boss":
+			determine_winner(attacker)
+		
 		change_slime_state(States.DEAD)
 		return
 	
@@ -353,3 +356,17 @@ func show_health_bar() -> void:
 	health_bar.show()
 	health_timer.start()
 	
+func determine_winner(attacker: Node2D) -> void:
+	var winner_id: int
+	
+	if attacker is CharacterBody2D:
+		winner_id = attacker.get_parent().name.to_int()	
+	elif attacker.is_in_group("companions"):
+		winner_id = attacker.owner_peer_id
+	else:
+		return
+	
+	var level := get_tree().get_first_node_in_group("game_level")
+	
+	if level != null:
+		level.call("declare_winner", winner_id)
